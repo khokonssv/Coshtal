@@ -1,22 +1,28 @@
 import type { GuestType, PropertyOption } from '../types/quote';
 
+const PRODUCTION_FORM_URL =
+  'https://parvj.sg-node8n.serverdoor.com/form/65f620a2-ee26-4a8c-9c68-9cd9b53bc040';
+
+function resolveDirectEndpoint(): string {
+  const envUrl = (
+    import.meta.env.VITE_N8N_QUOTE_ENDPOINT as string | undefined
+  )?.trim();
+  if (envUrl && !envUrl.includes('/form-test/')) {
+    return envUrl;
+  }
+  return PRODUCTION_FORM_URL;
+}
+
 /**
  * Integration settings are kept isolated from UI components.
  *
- * Production n8n Form Trigger URL:
- * https://parvj.sg-node8n.serverdoor.com/form/65f620a2-ee26-4a8c-9c68-9cd9b53bc040
- *
- * Field mapping verified against the live n8n form HTML:
- * - field-0: Property ('Unit A' | 'Unit B')
- * - field-1: Check-in date (YYYY-MM-DD)
- * - field-2: Check-out date (YYYY-MM-DD)
- * - field-3: Prospect name
- * - field-4: Prospect email
- * - field-5: Guest type ('Travel nurse' | 'Corporate' | 'Insurance' | 'Relocation' | 'Other')
- * - field-6: Notes (optional)
+ * - apiEndpoint: Same-origin Express proxy (/api/quote) when running with server.ts.
+ * - directEndpoint: Direct production n8n Form Trigger URL used automatically when
+ *   deployed to static hosts (e.g., Netlify) where /api/quote is not present.
  */
 export const N8N_INTEGRATION_CONFIG = {
-  endpointUrl: '/api/quote',
+  apiEndpoint: '/api/quote',
+  directEndpoint: resolveDirectEndpoint(),
   requestTimeoutMs: 60000,
   pollInitialIntervalMs: 1000,
   pollMaxIntervalMs: 3000,
