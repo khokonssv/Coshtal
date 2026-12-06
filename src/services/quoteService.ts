@@ -287,6 +287,7 @@ async function submitDirectToN8n(
   const response = await fetch(N8N_INTEGRATION_CONFIG.directEndpoint, {
     method: 'POST',
     body: formData,
+    credentials: 'omit',
     signal,
   });
 
@@ -347,6 +348,7 @@ export async function submitQuoteRequest(
       if (
         response.status === 404 ||
         response.status === 405 ||
+        response.status >= 500 ||
         !contentType.includes('application/json')
       ) {
         shouldFallbackToDirect = true;
