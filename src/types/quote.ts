@@ -1,13 +1,23 @@
-export type PropertyOption = 'Unit A' | 'Unit B';
+export type PropertyOption =
+  | 'Unit A'
+  | 'Unit B'
+  | 'The Harbor Timber Loft'
+  | 'Olive Terrace Garden Suite'
+  | 'Mariners Point Townhouse'
+  | 'Cedar Ridge Corner Suite'
+  | 'Pacific Heights Study Flat'
+  | 'Crescent Bay Overlook';
 
 export type GuestType =
   | 'Business Traveler'
+  | 'Travel Nurse'
   | 'Relocation'
   | 'Insurance Housing'
   | 'Family'
   | 'Other';
 
 export type QuoteStatus =
+  | 'Email Sent'
   | 'Ready to Send'
   | 'Pending Owner Approval'
   | 'Rejected'
@@ -15,6 +25,8 @@ export type QuoteStatus =
 
 export interface QuoteRequestInput {
   property: PropertyOption | '';
+  propertyName?: string;
+  propertySlug?: string;
   checkInDate: string;
   checkOutDate: string;
   fullName: string;
@@ -34,6 +46,8 @@ export interface QuoteFormErrors {
 
 export interface QuoteResult {
   guestName: string;
+  guestEmail?: string | null;
+  guestType?: string | null;
   property: string;
   checkInDate: string;
   checkOutDate: string;
@@ -44,6 +58,8 @@ export interface QuoteResult {
   deposit: number | null;
   status: QuoteStatus;
   discountInfo?: string | null;
+  exceptionReason?: string | null;
+  processedAt?: string | null;
 }
 
 export type QuoteSubmissionResponse =

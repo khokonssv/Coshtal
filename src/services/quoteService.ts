@@ -46,6 +46,17 @@ function buildN8nFormData(input: QuoteRequestInput): FormData {
   const formData = new FormData();
   const mappedGuestType =
     N8N_GUEST_TYPE_MAP[input.guestType as GuestType] ?? 'Other';
+  const trimmedNotes = input.notes.trim();
+  const trimmedPropertyName = input.propertyName?.trim();
+  const shouldAnnotateResidence =
+    trimmedPropertyName &&
+    trimmedPropertyName.toLowerCase() !== input.property.toLowerCase() &&
+    !trimmedPropertyName.toLowerCase().startsWith(input.property.toLowerCase());
+  const combinedNotes = shouldAnnotateResidence
+    ? trimmedNotes
+      ? `[Residence: ${trimmedPropertyName}] ${trimmedNotes}`
+      : `[Residence: ${trimmedPropertyName}]`
+    : trimmedNotes;
 
   formData.append(N8N_FORM_FIELD_NAMES.property, input.property);
   formData.append(N8N_FORM_FIELD_NAMES.checkInDate, input.checkInDate);
@@ -53,7 +64,7 @@ function buildN8nFormData(input: QuoteRequestInput): FormData {
   formData.append(N8N_FORM_FIELD_NAMES.fullName, input.fullName.trim());
   formData.append(N8N_FORM_FIELD_NAMES.email, input.email.trim());
   formData.append(N8N_FORM_FIELD_NAMES.guestType, mappedGuestType);
-  formData.append(N8N_FORM_FIELD_NAMES.notes, input.notes.trim());
+  formData.append(N8N_FORM_FIELD_NAMES.notes, combinedNotes);
 
   return formData;
 }
@@ -80,11 +91,16 @@ async function fetchDirectFinalPage(
       jsonData && typeof jsonData === 'object'
         ? (jsonData as Record<string, unknown>)
         : null;
-    if (record && typeof record.formSubmittedText === 'string') {
-      const fromText = parseN8nWaitingHtml(record.formSubmittedText, submitted);
-      if (fromText) return fromText;
+    if (record) {
+      for (const key of ['formSubmittedText', 'text', 'output', 'message']) {
+        const textVal = record[key];
+        if (typeof textVal === 'string') {
+          const fromText = parseN8nWaitingHtml(textVal, submitted);
+          if (fromText) return fromText;
+        }
+      }
     }
-    return normalizeQuoteJson(jsonData);
+    return normalizeQuoteJson(jsonData, submitted);
   }
 
   const htmlText = await pageRes.text();
@@ -102,11 +118,22 @@ async function fetchDirectFinalPage(
   return parsedQuote;
 }
 
+type DirectWaitingResult =
+  | { ok: true; quote: QuoteResult; approvalRequestId?: string }
+  | { ok: false; userMessage: string };
+
+function getDirectUpstreamErrorMessage(statusText: string): string {
+  if (statusText === 'canceled') {
+    return 'This quote request was canceled before completion. Please try submitting again or contact the Cohostal team.';
+  }
+  return 'Our automated quoting workflow could not complete the calculation for these stay details. Please verify your dates and property, try again, or contact the Cohostal team.';
+}
+
 async function resolveDirectWaitingExecution(
   formWaitingUrl: string,
   submitted: QuoteRequestInput,
   signal: AbortSignal
-): Promise<{ quote: QuoteResult; approvalRequestId?: string } | null> {
+): Promise<DirectWaitingResult> {
   const { parsedUrl, statusUrl, signature } =
     buildWaitingStatusUrl(formWaitingUrl);
   let intervalMs: number = N8N_INTEGRATION_CONFIG.pollInitialIntervalMs;
@@ -118,7 +145,7 @@ async function resolveDirectWaitingExecution(
     });
 
     if (!statusRes.ok) {
-      return null;
+      return { ok: false, userMessage: GENERIC_SUBMISSION_ERROR_MESSAGE };
     }
 
     const statusText = (await statusRes.text()).trim().toLowerCase();
@@ -130,7 +157,13 @@ async function resolveDirectWaitingExecution(
         submitted,
         signal
       );
-      return quote ? { quote } : null;
+      if (!quote || quote.status === 'Error') {
+        return {
+          ok: false,
+          userMessage: getDirectUpstreamErrorMessage('error'),
+        };
+      }
+      return { ok: true, quote };
     }
 
     if (statusText === 'waiting') {
@@ -155,9 +188,14 @@ async function resolveDirectWaitingExecution(
             submitted,
           });
           return {
+            ok: true,
             approvalRequestId: directId,
             quote: {
               guestName: submitted.fullName.trim(),
+              guestEmail: submitted.email.trim(),
+              guestType:
+                N8N_GUEST_TYPE_MAP[submitted.guestType as GuestType] ??
+                (submitted.guestType || null),
               property: submitted.property,
               checkInDate: submitted.checkInDate,
               checkOutDate: submitted.checkOutDate,
@@ -168,11 +206,24 @@ async function resolveDirectWaitingExecution(
               deposit: null,
               status: 'Pending Owner Approval',
               discountInfo: null,
+              exceptionReason: null,
+              processedAt: new Date().toISOString(),
             },
           };
         }
+        if (
+          confirmStatus === 'canceled' ||
+          confirmStatus === 'crashed' ||
+          confirmStatus === 'error' ||
+          confirmStatus === 'null'
+        ) {
+          return {
+            ok: false,
+            userMessage: getDirectUpstreamErrorMessage(confirmStatus),
+          };
+        }
       }
-      return null;
+      return { ok: false, userMessage: GENERIC_SUBMISSION_ERROR_MESSAGE };
     }
 
     if (
@@ -181,7 +232,10 @@ async function resolveDirectWaitingExecution(
       statusText === 'error' ||
       statusText === 'null'
     ) {
-      return null;
+      return {
+        ok: false,
+        userMessage: getDirectUpstreamErrorMessage(statusText),
+      };
     }
 
     await sleep(intervalMs, signal);
@@ -191,7 +245,38 @@ async function resolveDirectWaitingExecution(
     );
   }
 
-  return null;
+  return { ok: false, userMessage: GENERIC_SUBMISSION_ERROR_MESSAGE };
+}
+
+function buildSubmittedConfirmationQuote(
+  input: QuoteRequestInput
+): QuoteResult {
+  const start = Date.parse(`${input.checkInDate}T00:00:00Z`);
+  const end = Date.parse(`${input.checkOutDate}T00:00:00Z`);
+  const totalNights =
+    Number.isFinite(start) && Number.isFinite(end) && end > start
+      ? Math.round((end - start) / (1000 * 60 * 60 * 24))
+      : null;
+
+  return {
+    guestName: input.fullName.trim(),
+    guestEmail: input.email.trim(),
+    guestType:
+      N8N_GUEST_TYPE_MAP[input.guestType as GuestType] ??
+      (input.guestType || null),
+    property: input.property,
+    checkInDate: input.checkInDate,
+    checkOutDate: input.checkOutDate,
+    totalNights,
+    monthlyRate: null,
+    estimatedTotal: null,
+    cleaningFee: null,
+    deposit: null,
+    status: 'Email Sent',
+    discountInfo: null,
+    exceptionReason: null,
+    processedAt: new Date().toISOString(),
+  };
 }
 
 async function submitDirectToN8n(
@@ -212,73 +297,11 @@ async function submitDirectToN8n(
     };
   }
 
-  const contentType = (
-    response.headers.get('content-type') ?? ''
-  ).toLowerCase();
-
-  if (contentType.includes('application/json')) {
-    const rawData: unknown = await response.json();
-
-    if (
-      rawData &&
-      typeof rawData === 'object' &&
-      'formWaitingUrl' in rawData &&
-      typeof (rawData as { formWaitingUrl?: unknown }).formWaitingUrl ===
-        'string'
-    ) {
-      const waitingUrl = (rawData as { formWaitingUrl: string }).formWaitingUrl;
-      const resolved = await resolveDirectWaitingExecution(
-        waitingUrl,
-        input,
-        signal
-      );
-
-      if (!resolved || resolved.quote.status === 'Error') {
-        return {
-          ok: false,
-          userMessage: GENERIC_SUBMISSION_ERROR_MESSAGE,
-        };
-      }
-
-      return {
-        ok: true,
-        quote: resolved.quote,
-        approvalRequestId: resolved.approvalRequestId,
-      };
-    }
-
-    const directQuote = normalizeQuoteJson(rawData);
-    if (!directQuote || directQuote.status === 'Error') {
-      return {
-        ok: false,
-        userMessage: GENERIC_SUBMISSION_ERROR_MESSAGE,
-      };
-    }
-
-    return {
-      ok: true,
-      quote: directQuote,
-    };
-  }
-
-  if (contentType.includes('text/html')) {
-    const htmlText = await response.text();
-    const parsedQuote = parseN8nWaitingHtml(htmlText, input);
-    if (!parsedQuote || parsedQuote.status === 'Error') {
-      return {
-        ok: false,
-        userMessage: GENERIC_SUBMISSION_ERROR_MESSAGE,
-      };
-    }
-    return {
-      ok: true,
-      quote: parsedQuote,
-    };
-  }
+  await response.text().catch(() => '');
 
   return {
-    ok: false,
-    userMessage: GENERIC_SUBMISSION_ERROR_MESSAGE,
+    ok: true,
+    quote: buildSubmittedConfirmationQuote(input),
   };
 }
 
@@ -294,6 +317,7 @@ export async function submitQuoteRequest(
   try {
     const payload = {
       property: input.property,
+      propertyName: input.propertyName?.trim() || undefined,
       checkInDate: input.checkInDate,
       checkOutDate: input.checkOutDate,
       fullName: input.fullName.trim(),
@@ -440,7 +464,7 @@ export async function pollQuoteApprovalStatus(
         directPendingSessions.delete(approvalRequestId);
         return {
           state: 'error',
-          userMessage: GENERIC_SUBMISSION_ERROR_MESSAGE,
+          userMessage: getDirectUpstreamErrorMessage(statusText),
         };
       }
 

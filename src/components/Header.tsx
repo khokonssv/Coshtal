@@ -1,52 +1,260 @@
-interface HeaderProps {
-  onRequestQuoteClick: () => void;
-}
+import { useEffect, useState } from 'react';
+import { ArrowUpRight, Menu, X } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { Link, useRouter } from '../context/RouterContext';
+import { EASE_SMOOTH } from '../lib/motion';
 
-export function Header({ onRequestQuoteClick }: HeaderProps) {
+const NAV_ITEMS = [
+  { label: 'Home', to: '/' },
+  { label: 'Residences', to: '/listings' },
+  { label: 'How It Works', to: '/how-it-works' },
+  { label: 'Quote Request', to: '/quote' },
+] as const;
+
+export function Header() {
+  const { pathname } = useRouter();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const prefersReducedMotion = Boolean(useReducedMotion());
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 20);
+    };
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [mobileMenuOpen]);
+
+  function isActivePath(to: string): boolean {
+    if (to === '/') return pathname === '/';
+    if (to === '/listings') {
+      return pathname === '/listings' || pathname.startsWith('/properties/');
+    }
+    return pathname === to;
+  }
+
+  const isNotchedHomeTop = pathname === '/' && !isScrolled && !mobileMenuOpen;
+
   return (
-    <header className="border-b border-[#E7E4DC] bg-[#FAF9F6]/95 backdrop-blur-sm">
-      <div className="mx-auto flex max-w-[1120px] items-center justify-between gap-8 px-5 py-4 sm:px-8">
-        <a
-          href="#top"
-          className="font-display text-xl font-semibold tracking-tight text-[#1C1E1C] whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] rounded-md"
-        >
-          Cohostal
-        </a>
+    <motion.header
+      initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{
+        duration: prefersReducedMotion ? 0.15 : 0.4,
+        ease: EASE_SMOOTH,
+      }}
+      className={`sticky top-0 z-30 transition-[border-color,background-color,box-shadow] duration-200 ${
+        isNotchedHomeTop
+          ? 'border-b border-[#E7E4DC] bg-[#FAF9F6] md:border-b-0 md:bg-transparent'
+          : isScrolled || mobileMenuOpen
+            ? 'border-b border-[#E7E4DC] bg-[#FAF9F6]/94 backdrop-blur-md shadow-[0_1px_12px_rgba(28,30,28,0.04)]'
+            : 'border-b border-[#E7E4DC]/80 bg-[#FAF9F6]/90 backdrop-blur-md'
+      }`}
+    >
+      <div className="mx-auto max-w-[1280px] px-4 sm:px-6">
+        <div className="flex items-center justify-between md:items-stretch">
+          {/* Zone 1: Brand Wordmark Wing */}
+          <div
+            className={`relative flex items-center py-3.5 transition-colors duration-200 shrink-0 ${
+              isNotchedHomeTop
+                ? 'md:rounded-br-[26px] md:bg-[#FAF9F6] md:pl-2 md:pr-8 md:py-4'
+                : 'pr-4'
+            }`}
+          >
+            <Link
+              to="/"
+              onClick={() => setMobileMenuOpen(false)}
+              className="inline-flex items-center gap-2.5 font-display text-xl font-semibold tracking-tight text-[#1C1E1C] whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F6] rounded-md px-1 -ml-1"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                className="h-5 w-5 text-[#1C1E1C] shrink-0"
+                aria-hidden="true"
+              >
+                <path
+                  d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19v-8.5Z"
+                  stroke="currentColor"
+                  strokeWidth="1.9"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <span>Cohostal</span>
+            </Link>
 
-        <nav
-          aria-label="Primary"
-          className="hidden md:flex items-center gap-7 text-sm font-medium text-[#575B56]"
-        >
-          <a
-            href="#quote-form"
-            className="hover:text-[#1C1E1C] transition-colors whitespace-nowrap shrink-0"
-          >
-            Quote Request
-          </a>
-          <a
-            href="#stay-overview"
-            className="hover:text-[#1C1E1C] transition-colors whitespace-nowrap shrink-0"
-          >
-            How It Works
-          </a>
-          <a
-            href="#suites"
-            className="hover:text-[#1C1E1C] transition-colors whitespace-nowrap shrink-0"
-          >
-            Suites
-          </a>
-        </nav>
+            {isNotchedHomeTop && (
+              <>
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 26 26"
+                  className="pointer-events-none absolute top-0 left-full hidden h-[26px] w-[26px] md:block"
+                >
+                  <path d="M0 0H26A26 26 0 0 0 0 26Z" fill="#FAF9F6" />
+                </svg>
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 26 26"
+                  className="pointer-events-none absolute top-full left-0 hidden h-[26px] w-[26px] md:block"
+                >
+                  <path d="M0 0H26A26 26 0 0 0 0 26Z" fill="#FAF9F6" />
+                </svg>
+              </>
+            )}
+          </div>
 
-        <div className="flex items-center shrink-0">
-          <button
-            type="button"
-            onClick={onRequestQuoteClick}
-            className="rounded-xl bg-[#1E4D3B] px-4 py-2.5 text-sm font-medium text-white transition-colors duration-150 hover:bg-[#163B2D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F6] whitespace-nowrap shrink-0 cursor-pointer"
+          {/* Zone 2: Centered Navigation Notch */}
+          <nav
+            aria-label="Primary"
+            className="hidden md:flex flex-1 items-center justify-center gap-7 lg:gap-9 px-6 text-sm font-medium"
           >
-            Request Quote
-          </button>
+            {NAV_ITEMS.map((item) => {
+              const active = isActivePath(item.to);
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  aria-current={active ? 'page' : undefined}
+                  className={`relative py-2 transition-colors whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F6] rounded ${
+                    active
+                      ? 'text-[#1C1E1C] font-semibold after:absolute after:inset-x-0 after:bottom-0.5 after:h-[2px] after:rounded-full after:bg-[#1E4D3B]'
+                      : isNotchedHomeTop
+                        ? 'text-[#1C1E1C]/85 hover:text-[#1C1E1C]'
+                        : 'text-[#525651] hover:text-[#1C1E1C]'
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* Zone 3: Primary CTA Wing */}
+          <div
+            className={`relative flex items-center gap-2 py-3.5 transition-colors duration-200 shrink-0 ${
+              isNotchedHomeTop
+                ? 'md:rounded-bl-[26px] md:bg-[#FAF9F6] md:pl-8 md:pr-2 md:py-4'
+                : 'pl-4'
+            }`}
+          >
+            {isNotchedHomeTop && (
+              <>
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 26 26"
+                  className="pointer-events-none absolute top-0 right-full hidden h-[26px] w-[26px] md:block"
+                >
+                  <path d="M26 0H0A26 26 0 0 1 26 26Z" fill="#FAF9F6" />
+                </svg>
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 26 26"
+                  className="pointer-events-none absolute top-full right-0 hidden h-[26px] w-[26px] md:block"
+                >
+                  <path d="M26 0H0A26 26 0 0 1 26 26Z" fill="#FAF9F6" />
+                </svg>
+              </>
+            )}
+
+            <Link
+              to="/quote"
+              onClick={() => setMobileMenuOpen(false)}
+              className="group inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F6] rounded-full"
+            >
+              <span className="inline-flex min-h-[42px] items-center justify-center rounded-full bg-[#1E4D3B] px-5 py-2 text-xs sm:text-sm font-medium text-white transition-colors duration-150 group-hover:bg-[#163B2D]">
+                Request Quote
+              </span>
+              <span
+                aria-hidden="true"
+                className="hidden sm:inline-flex h-[42px] w-[42px] items-center justify-center rounded-full bg-[#1E4D3B] text-white transition-all duration-150 group-hover:bg-[#163B2D] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              >
+                <ArrowUpRight className="h-4 w-4" />
+              </span>
+            </Link>
+
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-nav-menu"
+              aria-label={
+                mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'
+              }
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#DCD9D0] bg-white text-[#1C1E1C] transition-colors hover:border-[#BEB9AE] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] md:hidden cursor-pointer"
+            >
+              {mobileMenuOpen ? (
+                <X className="h-5 w-5" aria-hidden="true" />
+              ) : (
+                <Menu className="h-5 w-5" aria-hidden="true" />
+              )}
+            </button>
+          </div>
         </div>
       </div>
-    </header>
+
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.nav
+            id="mobile-nav-menu"
+            aria-label="Mobile Navigation"
+            initial={
+              prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }
+            }
+            animate={{ opacity: 1, y: 0 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+            transition={{
+              duration: prefersReducedMotion ? 0.12 : 0.2,
+              ease: EASE_SMOOTH,
+            }}
+            className="border-t border-[#E7E4DC] bg-[#FAF9F6] px-5 py-4 md:hidden"
+          >
+            <div className="flex flex-col gap-1.5">
+              {NAV_ITEMS.map((item) => {
+                const active = isActivePath(item.to);
+                return (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    onClick={() => setMobileMenuOpen(false)}
+                    aria-current={active ? 'page' : undefined}
+                    className={`flex min-h-[46px] items-center rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] ${
+                      active
+                        ? 'bg-[#EFF4F1] text-[#1E4D3B] font-semibold'
+                        : 'text-[#525651] hover:bg-[#F1EFE9] hover:text-[#1C1E1C]'
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+              <div className="pt-2">
+                <Link
+                  to="/quote"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex min-h-[46px] w-full items-center justify-center rounded-full bg-[#1E4D3B] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#163B2D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B]"
+                >
+                  Request Quote
+                </Link>
+              </div>
+            </div>
+          </motion.nav>
+        )}
+      </AnimatePresence>
+    </motion.header>
   );
 }

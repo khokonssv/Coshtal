@@ -6,7 +6,7 @@ import type {
 import { ChevronDown } from 'lucide-react';
 
 const BASE_CONTROL_CLASSES =
-  'w-full rounded-xl bg-white px-4 py-3 text-[15px] text-[#1C1E1C] placeholder:text-[#8E938E] border transition-colors duration-150 focus:outline-none focus:ring-2 disabled:bg-[#F5F4F0] disabled:text-[#6B706B] disabled:cursor-not-allowed min-h-[46px]';
+  'w-full rounded-xl bg-white px-4 py-3 text-[15px] text-[#1C1E1C] placeholder:text-[#6B706B] border transition-colors duration-150 focus:outline-none focus:ring-2 disabled:bg-[#F5F4F0] disabled:text-[#525651] disabled:cursor-not-allowed min-h-[46px]';
 
 function getBorderClasses(hasError: boolean): string {
   return hasError
@@ -69,7 +69,7 @@ export function SelectInput({
       </select>
       <ChevronDown
         aria-hidden="true"
-        className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#575B56]"
+        className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#525651]"
       />
     </div>
   );
@@ -88,7 +88,7 @@ export function TextareaInput({
   return (
     <textarea
       {...props}
-      className={`${BASE_CONTROL_CLASSES} ${getBorderClasses(hasError)} min-h-[108px] resize-y leading-relaxed ${className}`}
+      className={`${BASE_CONTROL_CLASSES} ${getBorderClasses(hasError)} min-h-[112px] resize-y leading-relaxed ${className}`}
     />
   );
 }

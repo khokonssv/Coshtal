@@ -3,11 +3,24 @@
 @theme {
   --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-accent: #1e4d3b;
+  --color-accent-hover: #163b2d;
+  --color-accent-tint: #eff4f1;
+  --color-canvas: #faf9f6;
+  --color-surface: #ffffff;
+  --color-border: #e7e4dc;
+  --color-border-strong: #dcd9d0;
+  --color-ink: #1c1e1c;
+  --color-ink-muted: #525651;
+  --shadow-card: 0 1px 3px rgba(28, 30, 28, 0.03), 0 8px 24px rgba(28, 30, 28, 0.04);
+  --shadow-card-hover: 0 4px 12px rgba(28, 30, 28, 0.05), 0 16px 36px rgba(28, 30, 28, 0.07);
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.6;
     background-color: #faf9f6;
     color: #1c1e1c;
     scroll-behavior: smooth;

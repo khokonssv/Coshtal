@@ -10,7 +10,7 @@ export function ErrorNotice({ message, onDismiss }: ErrorNoticeProps) {
     <div
       role="alert"
       aria-live="polite"
-      className="flex flex-col gap-3 rounded-xl border border-[#F0C6C2] bg-[#FEF6F5] p-4 sm:flex-row sm:items-center sm:justify-between"
+      className="flex flex-col gap-3 rounded-xl border border-[#F0C6C2] bg-[#FEF6F5] p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between"
     >
       <div className="flex items-start gap-3">
         <AlertCircle
@@ -26,7 +26,7 @@ export function ErrorNotice({ message, onDismiss }: ErrorNoticeProps) {
         <button
           type="button"
           onClick={onDismiss}
-          className="self-start rounded-lg border border-[#E6B8B3] bg-white px-3 py-1.5 text-xs font-medium text-[#7A1B14] transition-colors hover:bg-[#FCECEB] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B42318] sm:self-center whitespace-nowrap shrink-0 cursor-pointer"
+          className="inline-flex min-h-[44px] items-center justify-center self-start rounded-lg border border-[#E6B8B3] bg-white px-4 py-2 text-xs font-medium text-[#7A1B14] transition-colors hover:bg-[#FCECEB] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B42318] sm:self-center whitespace-nowrap shrink-0 cursor-pointer"
         >
           Dismiss
         </button>

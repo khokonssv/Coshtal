@@ -1,4 +1,4 @@
-import type { QuoteRequestInput, QuoteResult, QuoteStatus } from '../types/quote';
+import type { QuoteRequestInput, QuoteResult, QuoteStatus } from '../types/quote.ts';
 
 const VALID_STATUSES: ReadonlySet<QuoteStatus> = new Set([
   'Ready to Send',
@@ -20,7 +20,21 @@ function decodeHtmlEntities(text: string): string {
 }
 
 function stripHtmlTags(html: string): string {
-  return decodeHtmlEntities(html.replace(/<[^>]*>/g, ''));
+  return decodeHtmlEntities(
+    html
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<\/(?:p|div|li|tr|h[1-6])>/gi, '\n')
+      .replace(/<[^>]*>/g, '')
+  );
+}
+
+function computeNights(checkIn: string, checkOut: string): number | null {
+  const start = Date.parse(`${checkIn}T00:00:00Z`);
+  const end = Date.parse(`${checkOut}T00:00:00Z`);
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) {
+    return null;
+  }
+  return Math.round((end - start) / (1000 * 60 * 60 * 24));
 }
 
 export function parseFiniteNumber(value: unknown): number | null {
@@ -43,6 +57,22 @@ export function parseNonEmptyString(value: unknown): string | null {
     return value.trim();
   }
   return null;
+}
+
+function parseOptionalNoteField(value: unknown): string | null {
+  const str = parseNonEmptyString(value);
+  if (!str) return null;
+  const lower = str.toLowerCase();
+  if (
+    lower === 'none' ||
+    lower === 'null' ||
+    lower === 'undefined' ||
+    lower === 'n/a' ||
+    lower === '-'
+  ) {
+    return null;
+  }
+  return str;
 }
 
 export function normalizeStatus(value: unknown): QuoteStatus | null {
@@ -74,6 +104,7 @@ export function normalizeStatus(value: unknown): QuoteStatus | null {
     normalized === 'ready to send' ||
     normalized === 'ready_to_send' ||
     normalized.includes('ready to send') ||
+    normalized.includes('automatically processed') ||
     normalized.includes('approved')
   ) {
     return 'Ready to Send';
@@ -84,7 +115,13 @@ export function normalizeStatus(value: unknown): QuoteStatus | null {
   return null;
 }
 
-export function normalizeQuoteJson(raw: unknown): QuoteResult | null {
+export function normalizeQuoteJson(
+  raw: unknown,
+  submitted?: QuoteRequestInput
+): QuoteResult | null {
+  if (typeof raw === 'string' && submitted) {
+    return parseN8nWaitingHtml(raw, submitted);
+  }
   if (!raw || typeof raw !== 'object') {
     return null;
   }
@@ -93,57 +130,120 @@ export function normalizeQuoteJson(raw: unknown): QuoteResult | null {
     return null;
   }
   const record = candidate as Record<string, unknown>;
+
+  for (const textKey of ['formSubmittedText', 'text', 'output', 'message']) {
+    const val = record[textKey];
+    if (typeof val === 'string' && submitted) {
+      const parsedFromText = parseN8nWaitingHtml(val, submitted);
+      if (parsedFromText) return parsedFromText;
+    }
+  }
+
   const data =
     record.quote && typeof record.quote === 'object'
       ? (record.quote as Record<string, unknown>)
       : record;
 
-  const status = normalizeStatus(
+  const monthlyRate = parseFiniteNumber(data.monthlyRate ?? data.monthly_rate);
+  const estimatedTotal = parseFiniteNumber(
+    data.estimatedTotal ?? data.total ?? data.estimated_total
+  );
+  const cleaningFee = parseFiniteNumber(data.cleaningFee ?? data.cleaning_fee);
+  const deposit = parseFiniteNumber(data.deposit);
+  const exceptionReason = parseOptionalNoteField(
+    data.exceptionReason ?? data.exception
+  );
+
+  let status = normalizeStatus(
     data.status ?? data.quoteStatus ?? data.quote_status
   );
   if (!status) {
-    return null;
+    if (monthlyRate !== null && estimatedTotal !== null) {
+      status = 'Ready to Send';
+    } else if (exceptionReason) {
+      status = 'Pending Owner Approval';
+    } else {
+      return null;
+    }
   }
 
   if (status === 'Error') {
     return {
-      guestName: parseNonEmptyString(data.guestName ?? data.guest_name) ?? '',
-      property: parseNonEmptyString(data.property) ?? '',
+      guestName:
+        parseNonEmptyString(
+          data.guestName ?? data.prospectName ?? data.guest_name
+        ) ??
+        submitted?.fullName.trim() ??
+        '',
+      guestEmail:
+        parseNonEmptyString(
+          data.guestEmail ?? data.prospectEmail ?? data.email
+        ) ??
+        submitted?.email.trim() ??
+        null,
+      guestType:
+        parseNonEmptyString(data.guestType ?? data.guest_type) ??
+        (submitted?.guestType || null),
+      property:
+        parseNonEmptyString(data.property) ??
+        submitted?.propertyName?.trim() ??
+        submitted?.property ??
+        '',
       checkInDate:
-        parseNonEmptyString(data.checkInDate ?? data.check_in_date) ?? '',
+        parseNonEmptyString(
+          data.checkInDate ?? data.checkIn ?? data.check_in_date
+        ) ??
+        submitted?.checkInDate ??
+        '',
       checkOutDate:
-        parseNonEmptyString(data.checkOutDate ?? data.check_out_date) ?? '',
+        parseNonEmptyString(
+          data.checkOutDate ?? data.checkOut ?? data.check_out_date
+        ) ??
+        submitted?.checkOutDate ??
+        '',
       totalNights:
-        parseFiniteNumber(data.totalNights ?? data.total_nights) ?? null,
-      monthlyRate:
-        parseFiniteNumber(data.monthlyRate ?? data.monthly_rate) ?? null,
-      estimatedTotal:
-        parseFiniteNumber(data.estimatedTotal ?? data.estimated_total) ?? null,
-      cleaningFee:
-        parseFiniteNumber(data.cleaningFee ?? data.cleaning_fee) ?? null,
-      deposit: parseFiniteNumber(data.deposit) ?? null,
+        parseFiniteNumber(
+          data.totalNights ?? data.nights ?? data.total_nights
+        ) ?? null,
+      monthlyRate: monthlyRate ?? null,
+      estimatedTotal: estimatedTotal ?? null,
+      cleaningFee: cleaningFee ?? null,
+      deposit: deposit ?? null,
       status: 'Error',
-      discountInfo: parseNonEmptyString(
-        data.discountInfo ?? data.discount_info
+      discountInfo: parseOptionalNoteField(
+        data.discountInfo ??
+          data.discountsApplied ??
+          data.discount_info ??
+          data.discount
       ),
+      exceptionReason,
+      processedAt: parseNonEmptyString(data.processedAt ?? data.processed_at),
     };
   }
 
-  const guestName = parseNonEmptyString(data.guestName ?? data.guest_name);
-  const property = parseNonEmptyString(data.property);
-  const checkInDate = parseNonEmptyString(
-    data.checkInDate ?? data.check_in_date
-  );
-  const checkOutDate = parseNonEmptyString(
-    data.checkOutDate ?? data.check_out_date
-  );
-  const totalNights = parseFiniteNumber(data.totalNights ?? data.total_nights);
-  const monthlyRate = parseFiniteNumber(data.monthlyRate ?? data.monthly_rate);
-  const estimatedTotal = parseFiniteNumber(
-    data.estimatedTotal ?? data.estimated_total
-  );
-  const cleaningFee = parseFiniteNumber(data.cleaningFee ?? data.cleaning_fee);
-  const deposit = parseFiniteNumber(data.deposit);
+  const guestName =
+    parseNonEmptyString(
+      data.guestName ?? data.prospectName ?? data.guest_name
+    ) ?? submitted?.fullName.trim();
+  const property =
+    parseNonEmptyString(data.property) ??
+    submitted?.propertyName?.trim() ??
+    submitted?.property;
+  const checkInDate =
+    parseNonEmptyString(
+      data.checkInDate ?? data.checkIn ?? data.check_in_date
+    ) ?? submitted?.checkInDate;
+  const checkOutDate =
+    parseNonEmptyString(
+      data.checkOutDate ?? data.checkOut ?? data.check_out_date
+    ) ?? submitted?.checkOutDate;
+  const totalNights =
+    parseFiniteNumber(
+      data.totalNights ?? data.nights ?? data.total_nights
+    ) ??
+    (checkInDate && checkOutDate
+      ? computeNights(checkInDate, checkOutDate)
+      : null);
 
   if (!guestName || !property || !checkInDate || !checkOutDate) {
     return null;
@@ -161,6 +261,15 @@ export function normalizeQuoteJson(raw: unknown): QuoteResult | null {
 
   return {
     guestName,
+    guestEmail:
+      parseNonEmptyString(
+        data.guestEmail ?? data.prospectEmail ?? data.email
+      ) ??
+      submitted?.email.trim() ??
+      null,
+    guestType:
+      parseNonEmptyString(data.guestType ?? data.guest_type) ??
+      (submitted?.guestType || null),
     property,
     checkInDate,
     checkOutDate,
@@ -170,9 +279,16 @@ export function normalizeQuoteJson(raw: unknown): QuoteResult | null {
     cleaningFee,
     deposit,
     status,
-    discountInfo: parseNonEmptyString(
-      data.discountInfo ?? data.discount_info ?? data.discount
+    discountInfo: parseOptionalNoteField(
+      data.discountInfo ??
+        data.discountsApplied ??
+        data.discount_info ??
+        data.discount
     ),
+    exceptionReason,
+    processedAt:
+      parseNonEmptyString(data.processedAt ?? data.processed_at) ??
+      new Date().toISOString(),
   };
 }
 
@@ -200,42 +316,18 @@ export function parseN8nWaitingHtml(
     }
   }
 
-  const preMatch = /<pre\b[^>]*>([\s\S]*?)<\/pre>/i.exec(html);
-  if (preMatch) {
-    const preText = stripHtmlTags(preMatch[1]);
-    for (const line of preText.split(/\r?\n/)) {
-      const idx = line.indexOf(':');
-      if (idx > 0) {
-        const key = line.slice(0, idx).trim().toLowerCase();
-        const val = line.slice(idx + 1).trim();
-        if (key && val && !labeledValues.has(key)) {
-          labeledValues.set(key, val);
-        }
+  const plainText = stripHtmlTags(html);
+  for (const rawLine of plainText.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line) continue;
+    const idx = line.indexOf(':');
+    if (idx > 0 && idx < 40) {
+      const key = line.slice(0, idx).trim().toLowerCase();
+      const val = line.slice(idx + 1).trim();
+      if (key && val && !labeledValues.has(key)) {
+        labeledValues.set(key, val);
       }
     }
-  }
-
-  const status = normalizeStatus(
-    labeledValues.get('status') ?? labeledValues.get('quote status')
-  );
-  if (!status) {
-    return null;
-  }
-
-  if (status === 'Error') {
-    return {
-      guestName: submitted.fullName.trim(),
-      property: submitted.property,
-      checkInDate: submitted.checkInDate,
-      checkOutDate: submitted.checkOutDate,
-      totalNights: null,
-      monthlyRate: null,
-      estimatedTotal: null,
-      cleaningFee: null,
-      deposit: null,
-      status: 'Error',
-      discountInfo: null,
-    };
   }
 
   const monthlyRate = parseFiniteNumber(labeledValues.get('monthly rate'));
@@ -244,9 +336,82 @@ export function parseN8nWaitingHtml(
   );
   const cleaningFee = parseFiniteNumber(labeledValues.get('cleaning fee'));
   const deposit = parseFiniteNumber(labeledValues.get('deposit'));
-  const totalNights = parseFiniteNumber(
-    labeledValues.get('length of stay') ?? labeledValues.get('total nights')
+  const exceptionReason = parseOptionalNoteField(
+    labeledValues.get('exception') ?? labeledValues.get('exception reason')
   );
+
+  const hasAutoProcessedHeader =
+    /COHOSTAL\s+NEW\s+RENTAL\s+QUOTE/i.test(plainText) ||
+    /AUTOMATICALLY\s+PROCESSED/i.test(plainText);
+
+  let status = normalizeStatus(
+    labeledValues.get('status') ?? labeledValues.get('quote status')
+  );
+
+  if (!status) {
+    if (
+      hasAutoProcessedHeader ||
+      (monthlyRate !== null && estimatedTotal !== null)
+    ) {
+      status = 'Ready to Send';
+    } else {
+      return null;
+    }
+  }
+
+  const checkInDate =
+    parseNonEmptyString(labeledValues.get('check-in')) ?? submitted.checkInDate;
+  const checkOutDate =
+    parseNonEmptyString(labeledValues.get('check-out')) ??
+    submitted.checkOutDate;
+  const totalNights =
+    parseFiniteNumber(
+      labeledValues.get('nights') ??
+        labeledValues.get('length of stay') ??
+        labeledValues.get('total nights')
+    ) ?? computeNights(checkInDate, checkOutDate);
+
+  const guestName =
+    parseNonEmptyString(
+      labeledValues.get('prospect') ?? labeledValues.get('guest name')
+    ) ??
+    submitted.fullName?.trim() ??
+    '';
+  const guestEmail =
+    parseNonEmptyString(
+      labeledValues.get('email') ?? labeledValues.get('prospect email')
+    ) ??
+    (submitted.email?.trim() || null);
+  const guestType =
+    parseNonEmptyString(labeledValues.get('guest type')) ??
+    (submitted.guestType || null);
+  const propertyLabel =
+    parseNonEmptyString(labeledValues.get('property')) ??
+    submitted.propertyName?.trim() ??
+    submitted.property;
+  const processedAt =
+    parseNonEmptyString(labeledValues.get('processed at')) ??
+    new Date().toISOString();
+
+  if (status === 'Error') {
+    return {
+      guestName,
+      guestEmail,
+      guestType,
+      property: propertyLabel,
+      checkInDate,
+      checkOutDate,
+      totalNights,
+      monthlyRate: null,
+      estimatedTotal: null,
+      cleaningFee: null,
+      deposit: null,
+      status: 'Error',
+      discountInfo: null,
+      exceptionReason,
+      processedAt,
+    };
+  }
 
   if (
     status === 'Ready to Send' &&
@@ -259,25 +424,26 @@ export function parseN8nWaitingHtml(
   }
 
   return {
-    guestName: submitted.fullName.trim(),
-    property: submitted.property,
-    checkInDate:
-      parseNonEmptyString(labeledValues.get('check-in')) ??
-      submitted.checkInDate,
-    checkOutDate:
-      parseNonEmptyString(labeledValues.get('check-out')) ??
-      submitted.checkOutDate,
+    guestName,
+    guestEmail,
+    guestType,
+    property: propertyLabel,
+    checkInDate,
+    checkOutDate,
     totalNights,
     monthlyRate,
     estimatedTotal,
     cleaningFee,
     deposit,
     status,
-    discountInfo: parseNonEmptyString(
-      labeledValues.get('discount') ??
+    discountInfo: parseOptionalNoteField(
+      labeledValues.get('discounts') ??
+        labeledValues.get('discount') ??
         labeledValues.get('discount applied') ??
         labeledValues.get('discount information')
     ),
+    exceptionReason,
+    processedAt,
   };
 }
 

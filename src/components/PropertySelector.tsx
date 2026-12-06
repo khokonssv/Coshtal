@@ -1,130 +1,127 @@
-import { useState } from 'react';
-import { Building2, Check } from 'lucide-react';
-import { PROPERTY_OPTIONS } from '../config/n8n';
-import type { PropertyOption } from '../types/quote';
+import { AlertCircle } from 'lucide-react';
+import { Link } from '../context/RouterContext';
+import { PROPERTY_LISTINGS } from '../data/properties';
+import type { PropertyListing } from '../types/property';
+import { PropertyVisual } from './PropertyVisual';
+import { SelectInput } from './ui/InputControls';
 
 interface PropertySelectorProps {
-  value: PropertyOption | '';
-  onChange: (property: PropertyOption) => void;
+  selectedSlug: string;
+  onSelectProperty: (listing: PropertyListing) => void;
   disabled?: boolean;
   error?: string;
 }
 
 export function PropertySelector({
-  value,
-  onChange,
+  selectedSlug,
+  onSelectProperty,
   disabled = false,
   error,
 }: PropertySelectorProps) {
-  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+  const selectedListing = PROPERTY_LISTINGS.find(
+    (item) => item.slug === selectedSlug
+  );
 
   return (
-    <fieldset className="flex flex-col gap-2" disabled={disabled}>
-      <div className="flex items-baseline justify-between gap-2">
-        <legend className="text-sm font-medium text-[#1C1E1C] leading-snug">
+    <fieldset className="flex flex-col gap-3" disabled={disabled}>
+      <div className="flex items-center justify-between gap-2">
+        <label
+          htmlFor="quote-property-select"
+          className="text-sm font-medium text-[#1C1E1C] leading-snug"
+        >
           Property
           <span className="ml-1 text-[#1E4D3B]" aria-hidden="true">
             *
           </span>
-        </legend>
-        <span className="text-xs text-[#6B706B]">Select one residence</span>
+        </label>
+        <Link
+          to="/listings"
+          className="inline-flex min-h-[36px] items-center rounded-md px-1 text-xs font-medium text-[#1E4D3B] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] whitespace-nowrap shrink-0"
+        >
+          Browse all {PROPERTY_LISTINGS.length} residences
+        </Link>
       </div>
 
-      <div
-        className="grid grid-cols-1 sm:grid-cols-2 gap-4"
-        role="radiogroup"
+      <SelectInput
+        id="quote-property-select"
+        name="propertySlug"
+        value={selectedSlug}
+        onChange={(e) => {
+          const listing = PROPERTY_LISTINGS.find(
+            (item) => item.slug === e.target.value
+          );
+          if (listing) {
+            onSelectProperty(listing);
+          }
+        }}
+        disabled={disabled}
+        hasError={Boolean(error)}
         aria-invalid={Boolean(error)}
         aria-describedby={error ? 'property-error' : undefined}
+        required
       >
-        {PROPERTY_OPTIONS.map((option) => {
-          const isSelected = value === option.value;
-          const imageFailed = failedImages[option.value];
+        <option value="" disabled>
+          Select a Cohostal residence...
+        </option>
+        {PROPERTY_LISTINGS.map((listing) => (
+          <option key={listing.slug} value={listing.slug}>
+            {listing.n8nUnit} — {listing.neighborhood} ({listing.bedroomCategory})
+          </option>
+        ))}
+      </SelectInput>
 
-          return (
-            <label
-              key={option.value}
-              className={`group relative flex flex-col overflow-hidden rounded-xl border transition-all duration-150 ${
-                disabled ? 'cursor-not-allowed opacity-70' : 'cursor-pointer'
-              } ${
-                isSelected
-                  ? 'border-[#1E4D3B] bg-[#F4F7F5] ring-2 ring-[#1E4D3B]/15'
-                  : error
-                    ? 'border-[#B42318] bg-white hover:border-[#931C14]'
-                    : 'border-[#E2DFD7] bg-white hover:border-[#BEB9AE]'
-              }`}
-            >
-              <input
-                type="radio"
-                name="property"
-                value={option.value}
-                checked={isSelected}
-                onChange={() => onChange(option.value)}
-                disabled={disabled}
-                className="sr-only"
-              />
-
-              <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#EFECE5]">
-                {!imageFailed ? (
-                  <img
-                    src={option.imageSrc}
-                    alt={option.imageAlt}
-                    referrerPolicy="no-referrer"
-                    onError={() =>
-                      setFailedImages((prev) => ({
-                        ...prev,
-                        [option.value]: true,
-                      }))
-                    }
-                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-                  />
-                ) : (
-                  <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#EFECE5] to-[#E4E0D6] text-[#575B56]">
-                    <Building2 className="h-6 w-6" aria-hidden="true" />
-                    <span className="text-xs font-medium">{option.label}</span>
-                  </div>
-                )}
-
-                <span
-                  aria-hidden="true"
-                  className={`absolute right-3 top-3 flex h-6 w-6 items-center justify-center rounded-full border transition-colors duration-150 ${
-                    isSelected
-                      ? 'border-[#1E4D3B] bg-[#1E4D3B] text-white'
-                      : 'border-white/80 bg-white/90 text-transparent'
-                  }`}
-                >
-                  <Check className="h-3.5 w-3.5 stroke-[2.5]" />
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between gap-3 px-4 py-3.5">
-                <div className="min-w-0">
-                  <div className="font-display text-[15px] font-semibold text-[#1C1E1C]">
-                    {option.label}
-                  </div>
-                  <p className="text-xs text-[#575B56] truncate">
-                    {option.subtitle}
-                  </p>
-                </div>
-                <span
-                  className={`text-xs font-medium whitespace-nowrap shrink-0 ${
-                    isSelected ? 'text-[#1E4D3B]' : 'text-[#6B706B]'
-                  }`}
-                >
-                  {isSelected ? 'Selected' : 'Select'}
-                </span>
-              </div>
-            </label>
-          );
-        })}
-      </div>
+      {selectedListing && (
+        <div className="flex flex-col gap-4 rounded-xl border border-[#CFE2D8] bg-[#F4F8F5]/75 p-4 sm:flex-row sm:items-center">
+          <div className="w-full overflow-hidden rounded-lg border border-[#E7E4DC] sm:w-36 shrink-0">
+            <PropertyVisual
+              property={selectedListing}
+              aspectClassName="aspect-[4/3]"
+              loading="lazy"
+            />
+          </div>
+          <div className="flex flex-1 flex-col gap-1 min-w-0">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#525651] tabular-nums">
+              <span className="font-medium text-[#1C1E1C]">
+                {selectedListing.neighborhood}
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>{selectedListing.bedroomCategory}</span>
+              <span aria-hidden="true">·</span>
+              <span>
+                {selectedListing.areaSqFt.toLocaleString('en-US')} sq ft
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>{selectedListing.minimumNights}+ nights min</span>
+            </div>
+            <p className="font-display text-sm font-semibold text-[#1C1E1C] truncate">
+              {selectedListing.name}
+            </p>
+            <p className="text-xs text-[#525651] line-clamp-2 leading-relaxed">
+              {selectedListing.subtitle}
+            </p>
+            <div className="pt-1">
+              <Link
+                to={`/properties/${selectedListing.slug}`}
+                className="inline-flex min-h-[36px] items-center rounded-md text-xs font-medium text-[#1E4D3B] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B]"
+              >
+                View residence specifications
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
 
       {error && (
         <p
           id="property-error"
           role="alert"
-          className="text-xs font-medium text-[#B42318] leading-relaxed"
+          className="flex items-start gap-1.5 text-xs font-medium text-[#B42318] leading-relaxed"
         >
-          {error}
+          <AlertCircle
+            className="mt-0.5 h-3.5 w-3.5 shrink-0"
+            aria-hidden="true"
+          />
+          <span>{error}</span>
         </p>
       )}
     </fieldset>

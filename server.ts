@@ -4,18 +4,17 @@ import express from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createServer as createViteServer } from 'vite';
 import type {
   GuestType,
   PropertyOption,
   QuoteRequestInput,
   QuoteResult,
-} from './src/types/quote';
+} from './src/types/quote.ts';
 import {
   buildWaitingStatusUrl,
   normalizeQuoteJson,
   parseN8nWaitingHtml,
-} from './src/utils/n8nParser';
+} from './src/utils/n8nParser.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -38,10 +37,17 @@ const GENERIC_ERROR_MESSAGE =
 const VALID_PROPERTIES: ReadonlySet<string> = new Set<PropertyOption>([
   'Unit A',
   'Unit B',
+  'The Harbor Timber Loft',
+  'Olive Terrace Garden Suite',
+  'Mariners Point Townhouse',
+  'Cedar Ridge Corner Suite',
+  'Pacific Heights Study Flat',
+  'Crescent Bay Overlook',
 ]);
 
 const GUEST_TYPE_TO_N8N: Record<GuestType, string> = {
   'Business Traveler': 'Corporate',
+  'Travel Nurse': 'Travel nurse',
   Relocation: 'Relocation',
   'Insurance Housing': 'Insurance',
   Family: 'Other',
@@ -122,17 +128,22 @@ async function fetchFinalWaitingPage(
       jsonData && typeof jsonData === 'object'
         ? (jsonData as Record<string, unknown>)
         : null;
-    if (record && typeof record.formSubmittedText === 'string') {
-      const fromText = parseN8nWaitingHtml(record.formSubmittedText, submitted);
-      if (fromText) return fromText;
+    if (record) {
+      for (const key of ['formSubmittedText', 'text', 'output', 'message']) {
+        const textVal = record[key];
+        if (typeof textVal === 'string') {
+          const fromText = parseN8nWaitingHtml(textVal, submitted);
+          if (fromText) return fromText;
+        }
+      }
     }
-    return normalizeQuoteJson(jsonData);
+    return normalizeQuoteJson(jsonData, submitted);
   }
 
   const htmlText = await pageRes.text();
   const parsedQuote = parseN8nWaitingHtml(htmlText, submitted);
   if (!parsedQuote) {
-    console.error(
+    console.warn(
       'Unable to parse n8n waiting HTML response (status/pricing missing). Snippet:',
       htmlText.slice(0, 400)
     );
@@ -168,11 +179,22 @@ function sleep(ms: number, signal: AbortSignal): Promise<void> {
   });
 }
 
+type WaitingResolutionResult =
+  | { ok: true; quote: QuoteResult; approvalRequestId?: string }
+  | { ok: false; userMessage: string };
+
+function getUpstreamErrorMessage(statusText: string): string {
+  if (statusText === 'canceled') {
+    return 'This quote request was canceled before completion. Please try submitting again or contact the Cohostal team.';
+  }
+  return 'Our automated quoting workflow could not complete the calculation for these stay details. Please verify your dates and property, try again, or contact the Cohostal team.';
+}
+
 async function resolveInitialWaitingExecution(
   formWaitingUrl: string,
   submitted: QuoteRequestInput,
   signal: AbortSignal
-): Promise<{ quote: QuoteResult; approvalRequestId?: string } | null> {
+): Promise<WaitingResolutionResult> {
   const { parsedUrl, statusUrl, signature } =
     buildWaitingStatusUrl(formWaitingUrl);
   let intervalMs = POLL_INITIAL_MS;
@@ -184,8 +206,8 @@ async function resolveInitialWaitingExecution(
     });
 
     if (!statusRes.ok) {
-      console.error('n8n execution status check failed:', statusRes.status);
-      return null;
+      console.warn('n8n execution status check failed:', statusRes.status);
+      return { ok: false, userMessage: GENERIC_ERROR_MESSAGE };
     }
 
     const statusText = (await statusRes.text()).trim().toLowerCase();
@@ -197,7 +219,13 @@ async function resolveInitialWaitingExecution(
         submitted,
         signal
       );
-      return quote ? { quote } : null;
+      if (!quote || quote.status === 'Error') {
+        return {
+          ok: false,
+          userMessage: getUpstreamErrorMessage('error'),
+        };
+      }
+      return { ok: true, quote };
     }
 
     if (statusText === 'waiting') {
@@ -226,9 +254,14 @@ async function resolveInitialWaitingExecution(
           savePendingApprovals(pendingApprovals);
 
           return {
+            ok: true,
             approvalRequestId,
             quote: {
               guestName: submitted.fullName.trim(),
+              guestEmail: submitted.email.trim(),
+              guestType:
+                GUEST_TYPE_TO_N8N[submitted.guestType as GuestType] ??
+                (submitted.guestType || null),
               property: submitted.property,
               checkInDate: submitted.checkInDate,
               checkOutDate: submitted.checkOutDate,
@@ -239,11 +272,28 @@ async function resolveInitialWaitingExecution(
               deposit: null,
               status: 'Pending Owner Approval',
               discountInfo: null,
+              exceptionReason: null,
+              processedAt: new Date().toISOString(),
             },
           };
         }
+        if (
+          confirmStatus === 'canceled' ||
+          confirmStatus === 'crashed' ||
+          confirmStatus === 'error' ||
+          confirmStatus === 'null'
+        ) {
+          console.warn(
+            'n8n execution terminated during confirmation with status:',
+            confirmStatus
+          );
+          return {
+            ok: false,
+            userMessage: getUpstreamErrorMessage(confirmStatus),
+          };
+        }
       }
-      return null;
+      return { ok: false, userMessage: GENERIC_ERROR_MESSAGE };
     }
 
     if (
@@ -252,15 +302,18 @@ async function resolveInitialWaitingExecution(
       statusText === 'error' ||
       statusText === 'null'
     ) {
-      console.error('n8n execution terminated with status:', statusText);
-      return null;
+      console.warn('n8n execution terminated with status:', statusText);
+      return {
+        ok: false,
+        userMessage: getUpstreamErrorMessage(statusText),
+      };
     }
 
     await sleep(intervalMs, signal);
     intervalMs = Math.min(Math.round(intervalMs * 1.15), POLL_MAX_MS);
   }
 
-  return null;
+  return { ok: false, userMessage: GENERIC_ERROR_MESSAGE };
 }
 
 function validateInput(body: unknown): QuoteRequestInput | null {
@@ -278,6 +331,10 @@ function validateInput(body: unknown): QuoteRequestInput | null {
   const email = typeof record.email === 'string' ? record.email.trim() : '';
   const guestType =
     typeof record.guestType === 'string' ? record.guestType.trim() : '';
+  const propertyName =
+    typeof record.propertyName === 'string'
+      ? record.propertyName.trim().slice(0, 120)
+      : '';
   const notes = typeof record.notes === 'string' ? record.notes.trim() : '';
 
   if (!VALID_PROPERTIES.has(property)) return null;
@@ -290,12 +347,44 @@ function validateInput(body: unknown): QuoteRequestInput | null {
 
   return {
     property: property as PropertyOption,
+    propertyName: propertyName || undefined,
     checkInDate,
     checkOutDate,
     fullName,
     email,
     guestType: guestType as GuestType,
     notes,
+  };
+}
+
+function buildSubmittedConfirmationQuote(
+  input: QuoteRequestInput
+): QuoteResult {
+  const start = Date.parse(`${input.checkInDate}T00:00:00Z`);
+  const end = Date.parse(`${input.checkOutDate}T00:00:00Z`);
+  const totalNights =
+    Number.isFinite(start) && Number.isFinite(end) && end > start
+      ? Math.round((end - start) / (1000 * 60 * 60 * 24))
+      : null;
+
+  return {
+    guestName: input.fullName.trim(),
+    guestEmail: input.email.trim(),
+    guestType:
+      GUEST_TYPE_TO_N8N[input.guestType as GuestType] ??
+      (input.guestType || null),
+    property: input.property,
+    checkInDate: input.checkInDate,
+    checkOutDate: input.checkOutDate,
+    totalNights,
+    monthlyRate: null,
+    estimatedTotal: null,
+    cleaningFee: null,
+    deposit: null,
+    status: 'Email Sent',
+    discountInfo: null,
+    exceptionReason: null,
+    processedAt: new Date().toISOString(),
   };
 }
 
@@ -317,6 +406,16 @@ async function startServer() {
     const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
     try {
+      const shouldAnnotateResidence =
+        input.propertyName &&
+        input.propertyName.toLowerCase() !== input.property.toLowerCase() &&
+        !input.propertyName.toLowerCase().startsWith(input.property.toLowerCase());
+      const combinedNotes = shouldAnnotateResidence
+        ? input.notes
+          ? `[Residence: ${input.propertyName}] ${input.notes}`
+          : `[Residence: ${input.propertyName}]`
+        : input.notes;
+
       const formData = new FormData();
       formData.append('field-0', input.property);
       formData.append('field-1', input.checkInDate);
@@ -327,7 +426,7 @@ async function startServer() {
         'field-5',
         GUEST_TYPE_TO_N8N[input.guestType as GuestType] ?? 'Other'
       );
-      formData.append('field-6', input.notes);
+      formData.append('field-6', combinedNotes);
 
       const n8nRes = await fetch(N8N_ENDPOINT, {
         method: 'POST',
@@ -336,86 +435,24 @@ async function startServer() {
       });
 
       if (!n8nRes.ok) {
-        console.error('n8n POST failed with status:', n8nRes.status);
-        res.status(502).json({
+        console.warn('n8n POST failed with status:', n8nRes.status);
+        res.json({
           ok: false,
           userMessage: GENERIC_ERROR_MESSAGE,
         });
         return;
       }
 
-      const contentType = (
-        n8nRes.headers.get('content-type') ?? ''
-      ).toLowerCase();
+      // Consume response body cleanly, then confirm email delivery immediately
+      await n8nRes.text().catch(() => '');
 
-      if (contentType.includes('application/json')) {
-        const rawData: unknown = await n8nRes.json();
-
-        if (
-          rawData &&
-          typeof rawData === 'object' &&
-          'formWaitingUrl' in rawData &&
-          typeof (rawData as { formWaitingUrl?: unknown }).formWaitingUrl ===
-            'string'
-        ) {
-          const waitingUrl = (rawData as { formWaitingUrl: string })
-            .formWaitingUrl;
-          const resolved = await resolveInitialWaitingExecution(
-            waitingUrl,
-            input,
-            controller.signal
-          );
-
-          if (!resolved || resolved.quote.status === 'Error') {
-            res.status(502).json({
-              ok: false,
-              userMessage: GENERIC_ERROR_MESSAGE,
-            });
-            return;
-          }
-
-          res.json({
-            ok: true,
-            quote: resolved.quote,
-            approvalRequestId: resolved.approvalRequestId,
-          });
-          return;
-        }
-
-        const directQuote = normalizeQuoteJson(rawData);
-        if (!directQuote || directQuote.status === 'Error') {
-          res.status(502).json({
-            ok: false,
-            userMessage: GENERIC_ERROR_MESSAGE,
-          });
-          return;
-        }
-
-        res.json({ ok: true, quote: directQuote });
-        return;
-      }
-
-      if (contentType.includes('text/html')) {
-        const htmlText = await n8nRes.text();
-        const parsedQuote = parseN8nWaitingHtml(htmlText, input);
-        if (!parsedQuote || parsedQuote.status === 'Error') {
-          res.status(502).json({
-            ok: false,
-            userMessage: GENERIC_ERROR_MESSAGE,
-          });
-          return;
-        }
-        res.json({ ok: true, quote: parsedQuote });
-        return;
-      }
-
-      res.status(502).json({
-        ok: false,
-        userMessage: GENERIC_ERROR_MESSAGE,
+      res.json({
+        ok: true,
+        quote: buildSubmittedConfirmationQuote(input),
       });
     } catch (error) {
-      console.error('Quote proxy error:', error);
-      res.status(502).json({
+      console.warn('Quote proxy error:', error);
+      res.json({
         ok: false,
         userMessage: GENERIC_ERROR_MESSAGE,
       });
@@ -499,14 +536,14 @@ async function startServer() {
         savePendingApprovals(pendingApprovals);
         res.json({
           state: 'error',
-          userMessage: GENERIC_ERROR_MESSAGE,
+          userMessage: getUpstreamErrorMessage(statusText),
         });
         return;
       }
 
       res.json({ state: 'pending' });
     } catch (error) {
-      console.error('Approval status poll error:', error);
+      console.warn('Approval status poll error:', error);
       res.json({ state: 'pending' });
     } finally {
       clearTimeout(timeoutId);
@@ -514,6 +551,7 @@ async function startServer() {
   });
 
   if (process.env.NODE_ENV !== 'production') {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',

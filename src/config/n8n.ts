@@ -40,37 +40,27 @@ export const N8N_FORM_FIELD_NAMES = {
 
 export const N8N_GUEST_TYPE_MAP: Record<GuestType, string> = {
   'Business Traveler': 'Corporate',
+  'Travel Nurse': 'Travel nurse',
   Relocation: 'Relocation',
   'Insurance Housing': 'Insurance',
   Family: 'Other',
   Other: 'Other',
 };
 
-export const PROPERTY_OPTIONS: ReadonlyArray<{
-  value: PropertyOption;
-  label: string;
-  subtitle: string;
-  imageSrc: string;
-  imageAlt: string;
-}> = [
-  {
-    value: 'Unit A',
-    label: 'Unit A',
-    subtitle: 'Sunlit living and dining residence',
-    imageSrc: '/src/assets/images/unit_a_living_1796127845737.jpg',
-    imageAlt: 'Cohostal Unit A furnished living and dining interior',
-  },
-  {
-    value: 'Unit B',
-    label: 'Unit B',
-    subtitle: 'Quiet studio suite with dedicated desk',
-    imageSrc: '/src/assets/images/unit_b_living_1796127846977.jpg',
-    imageAlt: 'Cohostal Unit B furnished studio and workspace interior',
-  },
+export const N8N_PROPERTY_OPTIONS: ReadonlyArray<PropertyOption> = [
+  'Unit A',
+  'Unit B',
+  'The Harbor Timber Loft',
+  'Olive Terrace Garden Suite',
+  'Mariners Point Townhouse',
+  'Cedar Ridge Corner Suite',
+  'Pacific Heights Study Flat',
+  'Crescent Bay Overlook',
 ];
 
 export const GUEST_TYPE_OPTIONS: ReadonlyArray<GuestType> = [
   'Business Traveler',
+  'Travel Nurse',
   'Relocation',
   'Insurance Housing',
   'Family',
