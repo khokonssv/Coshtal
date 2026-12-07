@@ -1,10 +1,12 @@
+import { useState } from 'react';
 import {
   ArrowRight,
   Briefcase,
-  CalendarCheck2,
+  Calendar,
   Compass,
-  FileCheck2,
   Home,
+  Mail,
+  Plus,
   ShieldCheck,
   Users,
 } from 'lucide-react';
@@ -12,17 +14,39 @@ import { motion, useReducedMotion } from 'motion/react';
 import { Reveal } from '../components/motion/Reveal';
 import { Link } from '../context/RouterContext';
 import { PROPERTY_LISTINGS } from '../data/properties';
-import {
-  BUTTON_HOVER_TRANSITION,
-  fadeUp,
-  stagger,
-  VIEWPORT_ONCE,
-} from '../lib/motion';
+import { fadeUp, stagger, VIEWPORT_ONCE } from '../lib/motion';
 
-const STAY_AUDIENCES = [
+const PROCESS_STEPS = [
+  {
+    number: '01',
+    icon: Home,
+    title: 'Choose your residence',
+    description:
+      'Browse our portfolio of eight furnished residences, inspect room dimensions and amenities, and pick the layout that fits your household.',
+    done: false,
+  },
+  {
+    number: '02',
+    icon: Calendar,
+    title: 'Submit stay dates & guest profile',
+    description:
+      'Complete the quote request form with your exact check-in and check-out dates, contact details, and stay purpose.',
+    done: false,
+  },
+  {
+    number: '03',
+    icon: Mail,
+    title: 'Automated pricing & owner review',
+    description:
+      'Our pricing workflow calculates monthly rates, cleaning fees, refundable deposits and discounts, or routes shorter and custom requests to an owner for prompt approval. Your itemized quote arrives by email.',
+    done: true,
+  },
+] as const;
+
+const USE_CASES = [
   {
     icon: Briefcase,
-    title: 'Business Travelers',
+    title: 'Business travelers',
     description:
       'Quiet workspaces, 1 Gbps fiber internet, ergonomic seating, and streamlined employer invoicing.',
   },
@@ -34,247 +58,361 @@ const STAY_AUDIENCES = [
   },
   {
     icon: ShieldCheck,
-    title: 'Insurance Housing',
+    title: 'Insurance housing',
     description:
       'Immediate move-in coordination, step-free and family-sized multi-bedroom layouts, and transparent itemized quotes.',
   },
   {
     icon: Users,
-    title: 'Families & Sabbaticals',
+    title: 'Families & sabbaticals',
     description:
       'Fully equipped kitchens, private laundry, residential neighborhoods, and thoughtful furnishings ready from day one.',
   },
-];
-
-const WORKFLOW_STEPS = [
-  {
-    icon: Home,
-    number: '01',
-    title: 'Choose Your Residence',
-    description:
-      'Browse our portfolio of eight furnished residences, inspect room dimensions and amenities, and pick the layout that fits your household.',
-  },
-  {
-    icon: CalendarCheck2,
-    number: '02',
-    title: 'Submit Stay Dates & Guest Profile',
-    description:
-      'Complete the quote request form with your exact check-in and check-out dates, contact details, and stay purpose.',
-  },
-  {
-    icon: FileCheck2,
-    number: '03',
-    title: 'Automated Pricing & Owner Review',
-    description:
-      'Our pricing workflow calculates monthly rates, cleaning fees, refundable deposits, and discounts—or routes shorter/custom requests for prompt owner approval.',
-  },
-];
+] as const;
 
 const FAQ_ITEMS = [
   {
+    id: 'faq-1',
     question: 'What is included in a Cohostal monthly quote?',
     answer:
       'Your quote itemizes the monthly rate, one-time departure cleaning fee, refundable security deposit, applicable length-of-stay discounts, and total estimated stay cost in USD. All utilities and fiber Wi-Fi are included.',
   },
   {
+    id: 'faq-2',
     question: 'Why do some requests enter Pending Owner Approval?',
     answer:
-      'Requests with shorter stay durations, custom arrival windows, or special terms automatically route to a Cohostal owner for quick verification. Once reviewed, your quote updates directly on screen.',
+      'Requests with shorter stay durations, custom arrival windows, or special terms automatically route to a Cohostal owner for quick verification. Once reviewed, your quote is sent to your inbox.',
   },
   {
+    id: 'faq-3',
     question: 'Do I pay anything when submitting a quote request?',
     answer:
       'No. Submitting a quote request prepares a personalized estimate without collecting payment or locking in a commitment.',
   },
-];
+] as const;
 
 export function HowItWorksPage() {
   const prefersReducedMotion = Boolean(useReducedMotion());
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+
+  function toggleFaq(index: number) {
+    setOpenFaqIndex((prev) => (prev === index ? null : index));
+  }
 
   return (
-    <div className="mx-auto max-w-[1160px] px-5 pt-12 pb-16 sm:px-8 sm:pt-16 sm:pb-24">
-      <Reveal immediate distance={18} duration={0.5}>
-        <div className="max-w-2xl border-b border-[#E7E4DC] pb-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#1E4D3B]">
-            Extended Stay Process
-          </p>
-          <h1 className="mt-2.5 font-display text-3xl font-semibold tracking-tight text-[#1C1E1C] sm:text-4xl [text-wrap:balance]">
-            Furnished stays without guesswork
-          </h1>
-          <p className="mt-3 max-w-[65ch] text-base text-[#525651] leading-relaxed">
-            From browsing our {PROPERTY_LISTINGS.length} residences to receiving an
-            itemized USD quote, every step is built for clarity and speed.
-          </p>
-        </div>
-      </Reveal>
-
-      <section className="py-14 sm:py-18">
-        <Reveal>
-          <h2 className="font-display text-2xl font-semibold tracking-tight text-[#1C1E1C] mb-10">
-            Three Steps to Your Quote
-          </h2>
-        </Reveal>
-        <motion.div
-          variants={stagger(0.1)}
-          initial="hidden"
-          whileInView="visible"
-          viewport={VIEWPORT_ONCE}
-          className="relative grid grid-cols-1 gap-8 md:grid-cols-3"
-        >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute top-5 right-1/6 left-5 hidden h-px bg-[#DCD9D0] md:block"
-          />
-          {WORKFLOW_STEPS.map((step) => {
-            const Icon = step.icon;
-            return (
-              <motion.div
-                key={step.number}
-                variants={fadeUp(prefersReducedMotion, {
-                  distance: 24,
-                  duration: 0.6,
-                })}
-                className="relative flex flex-col gap-3 rounded-2xl border border-[#E7E4DC] bg-white p-6 shadow-[var(--shadow-card)] md:border-transparent md:bg-transparent md:p-0 md:shadow-none"
-              >
-                <div className="flex items-center gap-3">
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#DCD9D0] bg-[#FAF9F6] font-display text-xs font-semibold text-[#1E4D3B] ring-4 ring-[#FAF9F6] tabular-nums">
-                    {step.number}
-                  </span>
-                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#EFF4F1] text-[#1E4D3B]">
-                    <Icon className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                </div>
-                <h3 className="mt-1 font-display text-lg font-semibold text-[#1C1E1C]">
-                  {step.title}
-                </h3>
-                <p className="text-sm text-[#525651] leading-relaxed">
-                  {step.description}
-                </p>
-              </motion.div>
-            );
-          })}
-        </motion.div>
-      </section>
-
-      <section className="border-t border-[#E7E4DC] py-14 sm:py-18">
-        <Reveal>
-          <h2 className="font-display text-2xl font-semibold tracking-tight text-[#1C1E1C] mb-8">
-            Built for Every Medium-Term Need
-          </h2>
-        </Reveal>
-        <motion.div
-          variants={stagger(0.08)}
-          initial="hidden"
-          whileInView="visible"
-          viewport={VIEWPORT_ONCE}
-          className="grid grid-cols-1 gap-6 sm:grid-cols-2"
-        >
-          {STAY_AUDIENCES.map((item) => {
-            const Icon = item.icon;
-            return (
-              <motion.div
-                key={item.title}
-                variants={fadeUp(prefersReducedMotion, {
-                  distance: 22,
-                  duration: 0.55,
-                })}
-                className="rounded-2xl border border-[#E7E4DC] bg-white p-6 shadow-[var(--shadow-card)]"
-              >
-                <div className="mb-3 inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#EFF4F1] text-[#1E4D3B]">
-                  <Icon className="h-4 w-4" aria-hidden="true" />
-                </div>
-                <h3 className="font-display text-lg font-semibold text-[#1C1E1C]">
-                  {item.title}
-                </h3>
-                <p className="mt-2 max-w-[65ch] text-sm text-[#525651] leading-relaxed">
-                  {item.description}
-                </p>
-              </motion.div>
-            );
-          })}
-        </motion.div>
-      </section>
-
-      <section className="border-t border-[#E7E4DC] py-14 sm:py-18">
-        <Reveal>
-          <h2 className="font-display text-2xl font-semibold tracking-tight text-[#1C1E1C] mb-8">
-            Common Questions
-          </h2>
-        </Reveal>
-        <Reveal>
-          <div className="flex flex-col divide-y divide-[#E7E4DC] rounded-2xl border border-[#E7E4DC] bg-white px-6 shadow-[var(--shadow-card)] sm:px-8">
-            {FAQ_ITEMS.map((faq) => (
-              <div key={faq.question} className="py-6 sm:py-7">
-                <h3 className="font-display text-base font-semibold text-[#1C1E1C]">
-                  {faq.question}
-                </h3>
-                <p className="mt-2 max-w-[65ch] text-sm text-[#525651] leading-relaxed">
-                  {faq.answer}
-                </p>
-              </div>
-            ))}
-          </div>
-        </Reveal>
-      </section>
-
-      <Reveal>
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-6 rounded-2xl border border-[#E7E4DC] bg-white p-6 shadow-[var(--shadow-card)] sm:p-8">
-          <div>
-            <h2 className="font-display text-xl font-semibold text-[#1C1E1C]">
-              Ready to price your stay?
-            </h2>
-            <p className="mt-1.5 text-sm text-[#525651]">
-              Select one of our {PROPERTY_LISTINGS.length} residences or jump
-              straight to the quote form.
+    <div className="bg-[#FAF9F6] text-[#14201C]">
+      {/* HERO */}
+      <section className="pt-16 pb-14 md:pt-24 md:pb-[72px]">
+        <div className="mx-auto flex max-w-[1280px] flex-wrap items-end justify-between gap-12 px-5 sm:px-8">
+          <Reveal
+            immediate
+            distance={24}
+            duration={0.65}
+            className="flex max-w-[760px] flex-1 basis-[520px] flex-col gap-6"
+          >
+            <span className="text-[13px] font-semibold uppercase tracking-[0.14em] text-[#1F4D3F]">
+              Extended stay process
+            </span>
+            <h1 className="font-display text-[clamp(2.75rem,6vw,4.5rem)] font-semibold leading-[1.02] tracking-[-0.035em] text-[#14201C]">
+              Furnished stays without guesswork
+            </h1>
+            <p className="max-w-[620px] text-lg sm:text-[20px] leading-[1.6] text-[#4F5C57]">
+              From browsing our {PROPERTY_LISTINGS.length} residences to
+              receiving an itemized USD quote, every step is built for clarity
+              and speed.
             </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <motion.div
-              className="inline-flex"
-              whileHover={prefersReducedMotion ? undefined : { y: -2 }}
-              whileTap={prefersReducedMotion ? undefined : { scale: 0.98 }}
-              transition={BUTTON_HOVER_TRANSITION}
-            >
+            <div className="mt-2 flex flex-wrap gap-3">
+              <Link
+                to="/quote"
+                className="group/btn inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-full border border-[#1F4D3F] bg-[#1F4D3F] px-6 text-[15px] font-semibold text-white transition-[transform,background-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:bg-[#173B30] hover:shadow-[0_10px_24px_rgba(31,77,63,0.28)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1F4D3F] focus-visible:ring-offset-3 whitespace-nowrap shrink-0"
+              >
+                <span>Request Quote</span>
+                <ArrowRight
+                  className="h-[18px] w-[18px] transition-transform duration-200 group-hover/btn:translate-x-1"
+                  aria-hidden="true"
+                />
+              </Link>
               <Link
                 to="/listings"
-                className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[#DCD9D0] bg-white px-5 py-2.5 text-sm font-medium text-[#1C1E1C] transition-colors hover:border-[#BEB9AE] hover:bg-[#F5F4F0] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] whitespace-nowrap shrink-0"
+                className="inline-flex min-h-[48px] items-center justify-center rounded-full border border-[#CFD8D3] bg-white px-6 text-[15px] font-semibold text-[#14201C] transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-[#1F4D3F] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1F4D3F] focus-visible:ring-offset-3 whitespace-nowrap shrink-0"
               >
                 Browse Residences
               </Link>
-            </motion.div>
-            <motion.div
-              className="inline-flex"
-              variants={{
-                rest: { y: 0 },
-                hover: prefersReducedMotion ? { y: 0 } : { y: -2 },
-                tap: prefersReducedMotion ? { scale: 1 } : { scale: 0.98 },
-              }}
-              initial="rest"
-              whileHover="hover"
-              whileTap="tap"
-              transition={BUTTON_HOVER_TRANSITION}
-            >
-              <Link
-                to="/quote"
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#1E4D3B] px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#163B2D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] focus-visible:ring-offset-2 focus-visible:ring-offset-white whitespace-nowrap shrink-0"
-              >
-                <span>Request Quote</span>
-                <motion.span
-                  variants={{
-                    rest: { x: 0 },
-                    hover: prefersReducedMotion ? { x: 0 } : { x: 4 },
-                  }}
-                  transition={BUTTON_HOVER_TRANSITION}
-                  className="inline-flex"
+            </div>
+          </Reveal>
+
+          <Reveal
+            immediate
+            delay={0.1}
+            distance={24}
+            duration={0.65}
+            className="min-w-[280px] flex-initial basis-[380px] rounded-[24px] border border-[#E4E1D6] bg-white px-7 py-2"
+          >
+            <div className="flex items-baseline justify-between gap-4 border-b border-[#E4E1D6] py-[22px]">
+              <strong className="font-display text-[34px] font-semibold leading-none tracking-[-0.03em] text-[#1F4D3F] tabular-nums">
+                {PROPERTY_LISTINGS.length}
+              </strong>
+              <span className="text-[15px] text-[#4F5C57]">
+                furnished residences
+              </span>
+            </div>
+            <div className="flex items-baseline justify-between gap-4 border-b border-[#E4E1D6] py-[22px]">
+              <strong className="font-display text-[34px] font-semibold leading-none tracking-[-0.03em] text-[#1F4D3F] tabular-nums">
+                30–180
+              </strong>
+              <span className="text-[15px] text-[#4F5C57]">
+                night flexible stays
+              </span>
+            </div>
+            <div className="flex items-baseline justify-between gap-4 py-[22px]">
+              <strong className="font-display text-[34px] font-semibold leading-none tracking-[-0.03em] text-[#1F4D3F] tabular-nums">
+                1 Gbps
+              </strong>
+              <span className="text-[15px] text-[#4F5C57]">
+                fiber, utilities included
+              </span>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* STEPS (HOUSES) */}
+      <section className="border-y border-[#E4E1D6] bg-[#F3F1EA] py-16 sm:pt-[72px] sm:pb-[104px]">
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
+          <div className="mb-14 flex max-w-[640px] flex-col gap-3.5">
+            <span className="text-[13px] font-semibold uppercase tracking-[0.14em] text-[#1F4D3F]">
+              The process
+            </span>
+            <h2 className="font-display text-[clamp(2rem,4vw,2.75rem)] font-semibold leading-[1.1] tracking-[-0.02em] text-[#14201C]">
+              Three steps to your quote
+            </h2>
+          </div>
+
+          <motion.div
+            variants={stagger(0.12)}
+            initial="hidden"
+            whileInView="visible"
+            viewport={VIEWPORT_ONCE}
+            className="group/houses flex flex-wrap items-stretch gap-x-14 gap-y-10 px-[14px]"
+          >
+            {PROCESS_STEPS.map((step) => {
+              const Icon = step.icon;
+              return (
+                <motion.article
+                  key={step.number}
+                  variants={fadeUp(prefersReducedMotion, {
+                    distance: 28,
+                    duration: 0.75,
+                  })}
+                  className="group/house flex min-w-0 flex-1 basis-[320px] flex-col"
                 >
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </motion.span>
-              </Link>
-            </motion.div>
+                  <div className="flex flex-1 flex-col will-change-transform transition-[transform,filter,opacity] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/houses:opacity-72 group-hover/house:!opacity-100 group-hover/house:[transform:translateY(-8px)] group-focus-within/house:!opacity-100 group-focus-within/house:[transform:translateY(-8px)] group-hover/house:drop-shadow-[0_20px_24px_rgba(20,32,28,0.14)] group-focus-within/house:drop-shadow-[0_20px_24px_rgba(20,32,28,0.14)] motion-reduce:transition-none motion-reduce:group-hover/house:[transform:none] motion-reduce:group-hover/houses:opacity-100">
+                    <div className="relative z-[1] -mx-[14px] -mb-px h-[76px]">
+                      <svg
+                        viewBox="0 0 100 100"
+                        preserveAspectRatio="none"
+                        aria-hidden="true"
+                        className="absolute inset-0 h-full w-full overflow-visible"
+                      >
+                        <polygon
+                          points="0,100 50,3 100,100"
+                          className="fill-white stroke-[#E4E1D6] stroke-[1] [stroke-linejoin:round] [vector-effect:non-scaling-stroke] transition-colors duration-[320ms] ease-out group-hover/house:stroke-[#1F4D3F] motion-reduce:transition-none"
+                        />
+                      </svg>
+                      <div
+                        className={`absolute bottom-[10px] left-1/2 flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-[#1F4D3F] font-display text-[15px] font-semibold tabular-nums [transform:translateX(-50%)_scale(1)] transition-[background-color,color,transform] duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/house:[transform:translateX(-50%)_scale(1.1)] motion-reduce:transition-none motion-reduce:group-hover/house:[transform:translateX(-50%)_scale(1)] ${
+                          step.done
+                            ? 'bg-[#1F4D3F] text-white'
+                            : 'bg-white text-[#1F4D3F] group-hover/house:bg-[#1F4D3F] group-hover/house:text-white'
+                        }`}
+                      >
+                        {step.number}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-1 flex-col gap-3.5 rounded-b-[24px] border border-t-0 border-[#E4E1D6] bg-white px-8 pt-8 pb-10 transition-colors duration-[320ms] ease-out group-hover/house:border-[#1F4D3F] motion-reduce:transition-none">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-[#EAF0EC] text-[#1F4D3F] transition-[transform,background-color,color] duration-300 ease-out group-hover/house:[transform:rotate(-6deg)_scale(1.06)] motion-reduce:transition-none">
+                        <Icon className="h-6 w-6" strokeWidth={1.8} aria-hidden="true" />
+                      </div>
+                      <h3 className="font-display text-2xl font-semibold tracking-[-0.02em] text-[#14201C] transition-colors duration-[320ms] ease-out group-hover/house:text-[#1F4D3F] motion-reduce:transition-none">
+                        {step.title}
+                      </h3>
+                      <p className="text-base leading-[1.65] text-[#4F5C57]">
+                        {step.description}
+                      </p>
+                    </div>
+                  </div>
+                </motion.article>
+              );
+            })}
+          </motion.div>
+        </div>
+      </section>
+
+      {/* USE CASES */}
+      <section className="py-16 sm:py-[112px]">
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
+          <div className="mb-12 flex max-w-[640px] flex-col gap-3.5">
+            <span className="text-[13px] font-semibold uppercase tracking-[0.14em] text-[#1F4D3F]">
+              Who it is for
+            </span>
+            <h2 className="font-display text-[clamp(2rem,4vw,2.75rem)] font-semibold leading-[1.1] tracking-[-0.02em] text-[#14201C]">
+              Built for every medium-term need
+            </h2>
+          </div>
+
+          <motion.div
+            variants={stagger(0.1)}
+            initial="hidden"
+            whileInView="visible"
+            viewport={VIEWPORT_ONCE}
+            className="flex flex-wrap gap-5"
+          >
+            {USE_CASES.map((item) => {
+              const Icon = item.icon;
+              return (
+                <motion.article
+                  key={item.title}
+                  variants={fadeUp(prefersReducedMotion, {
+                    distance: 28,
+                    duration: 0.7,
+                  })}
+                  className="group/need flex min-w-0 flex-1 basis-[260px] flex-col"
+                >
+                  <div className="flex flex-1 flex-col gap-3.5 rounded-[24px] border border-[#E4E1D6] bg-white p-8 will-change-transform transition-[transform,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/need:[transform:translateY(-6px)] group-hover/need:border-[#1F4D3F] group-hover/need:shadow-[0_18px_36px_rgba(20,32,28,0.1)] motion-reduce:transition-none motion-reduce:group-hover/need:[transform:none]">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-[#EAF0EC] text-[#1F4D3F] transition-[transform,background-color,color] duration-300 ease-out group-hover/need:bg-[#1F4D3F] group-hover/need:text-white motion-reduce:transition-none">
+                      <Icon className="h-6 w-6" strokeWidth={1.8} aria-hidden="true" />
+                    </div>
+                    <h3 className="font-display text-[21px] font-semibold tracking-[-0.02em] text-[#14201C]">
+                      {item.title}
+                    </h3>
+                    <p className="text-[15.5px] leading-[1.65] text-[#4F5C57]">
+                      {item.description}
+                    </p>
+                  </div>
+                </motion.article>
+              );
+            })}
+          </motion.div>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section className="pt-6 pb-20 sm:pb-[112px]">
+        <div className="mx-auto flex max-w-[1280px] flex-wrap items-start gap-x-24 gap-y-12 px-5 sm:px-8">
+          <div className="flex max-w-[380px] flex-1 basis-[280px] flex-col gap-3.5">
+            <span className="text-[13px] font-semibold uppercase tracking-[0.14em] text-[#1F4D3F]">
+              FAQ
+            </span>
+            <h2 className="font-display text-[clamp(2rem,4vw,2.75rem)] font-semibold leading-[1.1] tracking-[-0.02em] text-[#14201C]">
+              Common questions
+            </h2>
+            <p className="text-[17px] leading-[1.6] text-[#4F5C57]">
+              Quick answers about quotes, approvals and payment.
+            </p>
+          </div>
+
+          <div className="min-w-0 flex-[2] basis-[480px] border-t border-[#E4E1D6]">
+            {FAQ_ITEMS.map((faq, index) => {
+              const isOpen = openFaqIndex === index;
+              const questionId = `${faq.id}-q`;
+              const answerId = `${faq.id}-a`;
+
+              return (
+                <div key={faq.id} className="border-b border-[#E4E1D6]">
+                  <h3>
+                    <button
+                      type="button"
+                      id={questionId}
+                      aria-expanded={isOpen}
+                      aria-controls={answerId}
+                      onClick={() => toggleFaq(index)}
+                      className="group/faq flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-6 py-[26px] text-left text-[#14201C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1F4D3F] focus-visible:ring-offset-3"
+                    >
+                      <span className="font-display text-[19px] font-semibold tracking-[-0.01em] transition-colors duration-200 group-hover/faq:text-[#1F4D3F]">
+                        {faq.question}
+                      </span>
+                      <span
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-[transform,background-color,color,border-color] duration-[350ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                          isOpen
+                            ? 'rotate-45 border-[#1F4D3F] bg-[#1F4D3F] text-white'
+                            : 'border-[#CFD8D3] text-[#1F4D3F]'
+                        }`}
+                      >
+                        <Plus className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
+                      </span>
+                    </button>
+                  </h3>
+
+                  <div
+                    id={answerId}
+                    role="region"
+                    aria-labelledby={questionId}
+                    className={`grid transition-[grid-template-rows] duration-[400ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                      isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
+                    }`}
+                  >
+                    <div className="min-h-0 overflow-hidden">
+                      <p className="pb-7 pr-0 text-[16.5px] leading-[1.7] text-[#4F5C57] sm:pr-[60px]">
+                        {faq.answer}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
-      </Reveal>
+      </section>
+
+      {/* CTA */}
+      <section className="pb-20 sm:pb-[112px]">
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
+          <div className="relative flex flex-wrap items-center justify-between gap-10 overflow-hidden rounded-[24px] bg-[#1F4D3F] px-7 py-12 text-white sm:rounded-[32px] sm:px-16 sm:py-[72px]">
+            <svg
+              viewBox="0 0 200 200"
+              fill="none"
+              stroke="rgba(255,255,255,0.08)"
+              strokeWidth="2"
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-10 -bottom-[70px] h-[360px] w-[360px]"
+            >
+              <path d="M10 100L100 20l90 80" />
+              <path d="M30 90v100h140V90" />
+              <path d="M85 190v-60h30v60" />
+            </svg>
+
+            <div className="relative flex max-w-[560px] flex-col gap-3.5">
+              <h2 className="font-display text-[clamp(2rem,4vw,2.75rem)] font-semibold leading-[1.1] tracking-[-0.02em] text-white">
+                Ready to price your stay?
+              </h2>
+              <p className="text-lg leading-[1.6] text-white/82">
+                Select one of our {PROPERTY_LISTINGS.length} residences or jump
+                straight to the quote form.
+              </p>
+            </div>
+
+            <div className="relative flex flex-wrap gap-3">
+              <Link
+                to="/listings"
+                className="inline-flex min-h-[48px] items-center justify-center rounded-full border border-white/45 bg-transparent px-6 text-[15px] font-semibold text-white transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-3 focus-visible:ring-offset-[#1F4D3F] whitespace-nowrap shrink-0"
+              >
+                Browse Residences
+              </Link>
+              <Link
+                to="/quote"
+                className="group/cta inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-full border border-white bg-white px-6 text-[15px] font-semibold text-[#14201C] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(0,0,0,0.25)] focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-3 focus-visible:ring-offset-[#1F4D3F] whitespace-nowrap shrink-0"
+              >
+                <span>Request Quote</span>
+                <ArrowRight
+                  className="h-[18px] w-[18px] transition-transform duration-200 group-hover/cta:translate-x-1"
+                  aria-hidden="true"
+                />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
