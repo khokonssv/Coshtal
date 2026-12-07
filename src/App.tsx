@@ -1,4 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { ChatWidget } from './components/ChatWidget';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { Link, RouterProvider, useRouter } from './context/RouterContext';
@@ -103,6 +104,7 @@ function AppShell() {
       </main>
 
       <Footer />
+      <ChatWidget />
     </div>
   );
 }

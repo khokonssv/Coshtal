@@ -273,7 +273,7 @@ export function HomePage() {
         aria-labelledby="quoting-title"
         className="border-t border-[#E7E4DC] bg-[#FAF9F6]"
       >
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-12 px-5 py-18 sm:gap-16 sm:px-6 sm:py-24 lg:py-26">
+        <div className="mx-auto flex max-w-[1200px] flex-col gap-12 px-5 py-18 sm:gap-16 sm:px-6 sm:py-24 lg:py-[104px]">
           <Reveal className="flex flex-wrap items-end justify-between gap-8">
             <div className="flex max-w-[640px] flex-1 basis-[420px] flex-col gap-5">
               <span className="text-[13px] font-semibold uppercase tracking-[0.12em] text-[#1F4D3F]">
@@ -294,242 +294,88 @@ export function HomePage() {
 
             <Link
               to="/how-it-works"
-              className="inline-flex min-h-[44px] items-center gap-2.5 rounded-full border border-[#CFD8D3] bg-white px-[22px] py-3.5 text-base font-medium text-[#14201C] transition-colors duration-150 hover:border-[#1F4D3F] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1F4D3F] whitespace-nowrap shrink-0"
+              className="group/link inline-flex min-h-[44px] items-center gap-2.5 rounded-full border border-[#CFD8D3] bg-white px-[22px] py-3.5 text-base font-medium text-[#14201C] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#1F4D3F] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1F4D3F] whitespace-nowrap shrink-0"
             >
               <span>Read full stay guide</span>
-              <ArrowRight className="h-[18px] w-[18px]" aria-hidden="true" />
+              <ArrowRight
+                className="h-[18px] w-[18px] transition-transform duration-200 group-hover/link:translate-x-1"
+                aria-hidden="true"
+              />
             </Link>
           </Reveal>
 
           <motion.div
-            variants={stagger(0.1)}
+            variants={stagger(0.12)}
             initial="hidden"
             whileInView="visible"
             viewport={VIEWPORT_ONCE}
-            className="flex flex-wrap items-stretch gap-x-7 gap-y-8"
+            className="group/steps flex flex-wrap items-stretch gap-x-14 gap-y-10 px-[14px]"
           >
-            {/* Step 01 */}
-            <motion.article
-              variants={fadeUp(prefersReducedMotion, {
-                distance: 24,
-                duration: 0.6,
-              })}
-              className="flex min-w-0 flex-1 basis-[320px] flex-col gap-6"
-            >
-              <div className="flex items-center gap-3.5">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-[1.5px] border-[#1F4D3F] bg-white font-display text-[15px] font-semibold text-[#1F4D3F] tabular-nums">
-                  01
-                </div>
-                <div className="h-px flex-1 bg-[#D5DBD6]" />
-              </div>
-
-              <div className="flex flex-1 flex-col gap-7 rounded-[24px] border border-[#E4E1D6] bg-white px-3.5 pt-3.5 pb-8">
-                <div className="flex min-h-[200px] flex-col items-start justify-center gap-5 rounded-[14px] bg-[#EAF0EC] p-5 sm:h-[200px] sm:flex-row sm:items-center">
-                  <svg
-                    width="116"
-                    height="116"
-                    viewBox="0 0 116 116"
-                    fill="none"
-                    stroke="#1F4D3F"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="shrink-0"
-                    aria-hidden="true"
-                  >
-                    <rect x="6" y="6" width="104" height="104" rx="4" />
-                    <path d="M6 64h44M72 64h38M60 6v36M60 64v46" />
-                    <path d="M50 64a10 10 0 0 1 10-10" strokeDasharray="3 3" />
-                    <rect
-                      x="74"
-                      y="78"
-                      width="24"
-                      height="18"
-                      rx="2"
-                      fill="#fff"
-                    />
-                  </svg>
-                  <div className="flex flex-wrap gap-2">
-                    <span className="rounded-full bg-white px-3 py-1.5 text-[13px] font-medium text-[#1F4D3F]">
-                      Floorplans
-                    </span>
-                    <span className="rounded-full bg-white px-3 py-1.5 text-[13px] font-medium text-[#1F4D3F]">
-                      Neighborhoods
-                    </span>
-                    <span className="rounded-full bg-white px-3 py-1.5 text-[13px] font-medium text-[#1F4D3F]">
-                      Workspaces
-                    </span>
-                    <span className="rounded-full bg-white px-3 py-1.5 text-[13px] font-medium text-[#1F4D3F]">
-                      Layouts
-                    </span>
-                  </div>
-                </div>
-
-                <div className="flex flex-col gap-2.5 px-[18px]">
-                  <h3 className="font-display text-2xl font-semibold tracking-[-0.015em] text-[#14201C]">
-                    Explore residences
-                  </h3>
-                  <p className="text-base leading-[1.65] text-[#4F5C57]">
-                    Compare floorplans, neighborhoods, workspaces and layouts
-                    across our eight furnished properties.
-                  </p>
-                </div>
-              </div>
-            </motion.article>
-
-            {/* Step 02 */}
-            <motion.article
-              variants={fadeUp(prefersReducedMotion, {
-                distance: 24,
-                duration: 0.6,
-              })}
-              className="flex min-w-0 flex-1 basis-[320px] flex-col gap-6"
-            >
-              <div className="flex items-center gap-3.5">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-[1.5px] border-[#1F4D3F] bg-white font-display text-[15px] font-semibold text-[#1F4D3F] tabular-nums">
-                  02
-                </div>
-                <div className="h-px flex-1 bg-[#D5DBD6]" />
-              </div>
-
-              <div className="flex flex-1 flex-col gap-7 rounded-[24px] border border-[#E4E1D6] bg-white px-3.5 pt-3.5 pb-8">
-                <div className="flex h-[200px] flex-col justify-center gap-2.5 rounded-[14px] bg-[#EAF0EC] p-5">
-                  <div className="flex gap-2.5">
-                    <div className="flex flex-1 items-center justify-between gap-3 rounded-[10px] bg-white px-3.5 py-2.5">
-                      <div className="flex flex-col gap-0.5">
-                        <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#4F5C57]">
-                          Check-in
-                        </span>
-                        <span className="text-[15px] font-medium text-[#14201C]">
-                          Select date
-                        </span>
-                      </div>
-                    </div>
-                    <div className="flex flex-1 items-center justify-between gap-3 rounded-[10px] bg-white px-3.5 py-2.5">
-                      <div className="flex flex-col gap-0.5">
-                        <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#4F5C57]">
-                          Check-out
-                        </span>
-                        <span className="text-[15px] font-medium text-[#14201C]">
-                          Select date
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-between gap-3 rounded-[10px] bg-white px-3.5 py-2.5">
-                    <div className="flex flex-col gap-0.5">
-                      <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#4F5C57]">
-                        Stay purpose
-                      </span>
-                      <span className="text-[15px] font-medium text-[#14201C]">
-                        Tell us why you are visiting
-                      </span>
-                    </div>
+            {[
+              {
+                number: '01',
+                title: 'Explore residences',
+                text: 'Compare floorplans, neighborhoods, workspaces and layouts across our eight furnished properties.',
+                done: false,
+              },
+              {
+                number: '02',
+                title: 'Submit stay dates',
+                text: 'Select your residence, enter check-in and check-out dates, and share your stay purpose so we can prepare your quote.',
+                done: false,
+              },
+              {
+                number: '03',
+                title: 'Check your inbox for the quote',
+                text: 'We email you the monthly rate, cleaning fee, deposit and estimated total in USD. Check your inbox.',
+                done: true,
+              },
+            ].map((step) => (
+              <motion.article
+                key={step.number}
+                variants={fadeUp(prefersReducedMotion, {
+                  distance: 32,
+                  duration: 0.75,
+                })}
+                className="group/step flex min-w-0 flex-1 basis-[320px] flex-col"
+              >
+                <div className="flex flex-1 flex-col will-change-transform transition-[transform,filter,opacity] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/steps:opacity-70 group-hover/step:!opacity-100 group-hover/step:[transform:translateY(-8px)] group-focus-within/step:!opacity-100 group-focus-within/step:[transform:translateY(-8px)] group-hover/step:drop-shadow-[0_20px_24px_rgba(20,32,28,0.14)] group-focus-within/step:drop-shadow-[0_20px_24px_rgba(20,32,28,0.14)] motion-reduce:transition-none motion-reduce:group-hover/step:[transform:none] motion-reduce:group-hover/steps:opacity-100">
+                  {/* House roof: pitched gable with the step number inside */}
+                  <div className="relative z-[1] -mx-[14px] -mb-px h-[76px]">
                     <svg
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="#1F4D3F"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      className="shrink-0"
+                      viewBox="0 0 100 100"
+                      preserveAspectRatio="none"
                       aria-hidden="true"
+                      className="absolute inset-0 h-full w-full overflow-visible"
                     >
-                      <path d="M6 9l6 6 6-6" />
+                      <polygon
+                        points="0,100 50,3 100,100"
+                        className="fill-white stroke-[#E4E1D6] stroke-[1] [stroke-linejoin:round] [vector-effect:non-scaling-stroke] transition-colors duration-[320ms] ease-out group-hover/step:stroke-[#1F4D3F] motion-reduce:transition-none"
+                      />
                     </svg>
-                  </div>
-                </div>
-
-                <div className="flex flex-col gap-2.5 px-[18px]">
-                  <h3 className="font-display text-2xl font-semibold tracking-[-0.015em] text-[#14201C]">
-                    Submit stay dates
-                  </h3>
-                  <p className="text-base leading-[1.65] text-[#4F5C57]">
-                    Select your residence, enter check-in and check-out dates,
-                    and share your stay purpose so we can prepare your quote.
-                  </p>
-                </div>
-              </div>
-            </motion.article>
-
-            {/* Step 03 */}
-            <motion.article
-              variants={fadeUp(prefersReducedMotion, {
-                distance: 24,
-                duration: 0.6,
-              })}
-              className="flex min-w-0 flex-1 basis-[320px] flex-col gap-6"
-            >
-              <div className="flex items-center gap-3.5">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-[1.5px] border-[#1F4D3F] bg-[#1F4D3F] font-display text-[15px] font-semibold text-white tabular-nums">
-                  03
-                </div>
-                <div className="h-px flex-1 bg-[#D5DBD6]" />
-              </div>
-
-              <div className="flex flex-1 flex-col gap-7 rounded-[24px] border border-[#E4E1D6] bg-white px-3.5 pt-3.5 pb-8">
-                <div className="flex h-[200px] flex-col justify-center rounded-[14px] bg-[#EAF0EC] p-5">
-                  <div className="flex flex-col gap-1.5 rounded-[12px] bg-white px-4 py-3.5 text-sm">
-                    <div className="flex justify-between">
-                      <span className="text-[#4F5C57]">Monthly rate</span>
-                      <span className="font-medium text-[#14201C] tabular-nums">
-                        $X,XXX
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-[#4F5C57]">Cleaning fee</span>
-                      <span className="font-medium text-[#14201C] tabular-nums">
-                        $XXX
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-[#4F5C57]">Deposit</span>
-                      <span className="font-medium text-[#14201C] tabular-nums">
-                        $X,XXX
-                      </span>
-                    </div>
-                    <div className="my-1 h-px bg-[#E4E1D6]" />
-                    <div className="flex justify-between font-semibold">
-                      <span className="text-[#14201C]">
-                        Estimated total (USD)
-                      </span>
-                      <span className="font-semibold text-[#14201C] tabular-nums">
-                        $X,XXX
-                      </span>
-                    </div>
-                  </div>
-                  <div className="mt-2.5 inline-flex items-center gap-2 self-start text-[13px] font-medium text-[#1F4D3F]">
-                    <svg
-                      width="16"
-                      height="16"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
+                    <div
+                      className={`absolute bottom-[10px] left-1/2 flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-[#1F4D3F] font-display text-[15px] font-semibold tabular-nums [transform:translateX(-50%)_scale(1)] transition-[background-color,color,transform] duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/step:[transform:translateX(-50%)_scale(1.1)] motion-reduce:transition-none motion-reduce:group-hover/step:[transform:translateX(-50%)_scale(1)] ${
+                        step.done
+                          ? 'bg-[#1F4D3F] text-white'
+                          : 'bg-white text-[#1F4D3F] group-hover/step:bg-[#1F4D3F] group-hover/step:text-white'
+                      }`}
                     >
-                      <rect x="3" y="5" width="18" height="14" rx="2" />
-                      <path d="M3 7l9 6 9-6" />
-                    </svg>
-                    <span>Quote sent to your email</span>
+                      {step.number}
+                    </div>
+                  </div>
+
+                  {/* House walls */}
+                  <div className="flex flex-1 flex-col gap-3 rounded-b-[24px] border border-t-0 border-[#E4E1D6] bg-white px-8 pt-9 pb-11 transition-colors duration-[320ms] ease-out group-hover/step:border-[#1F4D3F] motion-reduce:transition-none">
+                    <h3 className="font-display text-2xl font-semibold tracking-[-0.015em] text-[#14201C] transition-colors duration-[320ms] ease-out group-hover/step:text-[#1F4D3F] motion-reduce:transition-none">
+                      {step.title}
+                    </h3>
+                    <p className="text-base leading-[1.65] text-[#4F5C57]">
+                      {step.text}
+                    </p>
                   </div>
                 </div>
-
-                <div className="flex flex-col gap-2.5 px-[18px]">
-                  <h3 className="font-display text-2xl font-semibold tracking-[-0.015em] text-[#14201C]">
-                    Check your inbox for the quote
-                  </h3>
-                  <p className="text-base leading-[1.65] text-[#4F5C57]">
-                    We email you the monthly rate, cleaning fee, deposit and
-                    estimated total in USD. Check your inbox.
-                  </p>
-                </div>
-              </div>
-            </motion.article>
+              </motion.article>
+            ))}
           </motion.div>
         </div>
       </section>

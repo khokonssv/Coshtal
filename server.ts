@@ -24,6 +24,12 @@ const PORT =
 const N8N_ENDPOINT =
   process.env.N8N_QUOTE_ENDPOINT?.trim() ||
   'https://parvj.sg-node8n.serverdoor.com/form/65f620a2-ee26-4a8c-9c68-9cd9b53bc040';
+const N8N_CHAT_ENDPOINT =
+  process.env.N8N_CHAT_ENDPOINT?.trim() ||
+  'https://parvj.sg-node8n.serverdoor.com/webhook/6a273955-887c-4561-b2b0-2875c2e95c8b/chat';
+const N8N_CHAT_BOOKING_ENDPOINT =
+  process.env.N8N_CHAT_BOOKING_ENDPOINT?.trim() ||
+  'https://parvj.sg-node8n.serverdoor.com/webhook/cohostal-chatbot-booking';
 
 const REQUEST_TIMEOUT_MS = 60000;
 const STATUS_CHECK_TIMEOUT_MS = 15000;
@@ -55,6 +61,14 @@ const GUEST_TYPE_TO_N8N: Record<GuestType, string> = {
 };
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const VALID_CHAT_GUEST_TYPES: ReadonlySet<string> = new Set([
+  'Travel nurse',
+  'Corporate',
+  'Insurance',
+  'Relocation',
+  'Other',
+]);
 
 interface PendingApprovalEntry {
   waitingUrl: string;
@@ -545,6 +559,205 @@ async function startServer() {
     } catch (error) {
       console.warn('Approval status poll error:', error);
       res.json({ state: 'pending' });
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  });
+
+  app.post('/api/chat', async (req, res) => {
+    const body = req.body as Record<string, unknown> | undefined;
+    const sessionId =
+      body && typeof body.sessionId === 'string' ? body.sessionId.trim() : '';
+    const chatInput =
+      body && typeof body.chatInput === 'string' ? body.chatInput.trim() : '';
+
+    if (
+      !/^[A-Za-z0-9_-]{4,128}$/.test(sessionId) ||
+      chatInput.length === 0 ||
+      chatInput.length > 2000
+    ) {
+      res.status(400).json({
+        ok: false,
+        userMessage: 'Please enter a valid message before sending.',
+      });
+      return;
+    }
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+    res.on('close', () => {
+      if (!res.writableFinished) {
+        controller.abort();
+      }
+    });
+
+    try {
+      const upstreamRes = await fetch(N8N_CHAT_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json, text/event-stream, text/plain',
+        },
+        body: JSON.stringify({
+          action: 'sendMessage',
+          sessionId,
+          chatInput,
+        }),
+        signal: controller.signal,
+      });
+
+      if (!upstreamRes.ok) {
+        res.status(502).json({
+          ok: false,
+          userMessage:
+            'We are having trouble reaching Cohostal Guest Support right now. Please try again.',
+        });
+        return;
+      }
+
+      const contentType =
+        upstreamRes.headers.get('content-type') ||
+        'application/json; charset=utf-8';
+      res.status(200);
+      res.setHeader('Content-Type', contentType);
+      res.setHeader('Cache-Control', 'no-cache, no-transform');
+
+      if (!upstreamRes.body) {
+        const text = await upstreamRes.text();
+        res.send(text);
+        return;
+      }
+
+      const reader = upstreamRes.body.getReader();
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (value && value.byteLength > 0) {
+          res.write(value);
+        }
+      }
+      res.end();
+    } catch {
+      if (!res.headersSent) {
+        res.status(502).json({
+          ok: false,
+          userMessage:
+            'We are having trouble reaching Cohostal Guest Support right now. Please try again.',
+        });
+      } else if (!res.writableEnded) {
+        res.end();
+      }
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  });
+
+  app.post('/api/chat-booking', async (req, res) => {
+    const body = req.body as Record<string, unknown> | undefined;
+    const property =
+      body && typeof body.property === 'string' ? body.property.trim() : '';
+    const checkIn =
+      body && typeof body.checkIn === 'string' ? body.checkIn.trim() : '';
+    const checkOut =
+      body && typeof body.checkOut === 'string' ? body.checkOut.trim() : '';
+    const prospectName =
+      body && typeof body.prospectName === 'string'
+        ? body.prospectName.trim()
+        : '';
+    const prospectEmail =
+      body && typeof body.prospectEmail === 'string'
+        ? body.prospectEmail.trim()
+        : '';
+    const guestType =
+      body && typeof body.guestType === 'string' ? body.guestType.trim() : '';
+    const notes =
+      body && typeof body.notes === 'string'
+        ? body.notes.trim().slice(0, 2000)
+        : '';
+
+    const minAllowedIso = new Date(Date.now() - 24 * 60 * 60 * 1000)
+      .toISOString()
+      .slice(0, 10);
+
+    if (
+      !VALID_PROPERTIES.has(property) ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(checkIn) ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(checkOut) ||
+      checkIn < minAllowedIso ||
+      checkOut <= checkIn ||
+      prospectName.length < 2 ||
+      prospectName.length > 120 ||
+      !EMAIL_PATTERN.test(prospectEmail) ||
+      !VALID_CHAT_GUEST_TYPES.has(guestType)
+    ) {
+      res.status(400).json({
+        success: false,
+        message: 'Please review your stay details and try submitting again.',
+      });
+      return;
+    }
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
+    try {
+      const upstreamRes = await fetch(N8N_CHAT_BOOKING_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          property,
+          checkIn,
+          checkOut,
+          prospectName,
+          prospectEmail,
+          guestType,
+          notes,
+        }),
+        signal: controller.signal,
+      });
+
+      const rawText = await upstreamRes.text();
+      if (!upstreamRes.ok) {
+        res.json({
+          success: false,
+          message:
+            'We could not process your rental request right now. Please try again in a moment.',
+        });
+        return;
+      }
+
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(rawText);
+      } catch {
+        res.json({
+          success: false,
+          message:
+            'We could not process your rental request right now. Please try again in a moment.',
+        });
+        return;
+      }
+
+      const normalized = Array.isArray(parsed) ? parsed[0] : parsed;
+      if (!normalized || typeof normalized !== 'object') {
+        res.json({
+          success: false,
+          message:
+            'We could not process your rental request right now. Please try again in a moment.',
+        });
+        return;
+      }
+
+      res.json(normalized);
+    } catch {
+      res.json({
+        success: false,
+        message:
+          'We could not process your rental request right now. Please try again in a moment.',
+      });
     } finally {
       clearTimeout(timeoutId);
     }
