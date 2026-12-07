@@ -181,7 +181,7 @@ export function ChatWidget() {
   }, [prefersReducedMotion]);
 
   useEffect(() => {
-    if (isOpen) {
+    if (isOpen && messages.length > 1) {
       scrollToBottom(true);
     }
   }, [isOpen, messages, streamingMessageId, scrollToBottom]);
@@ -375,73 +375,90 @@ export function ChatWidget() {
               duration: prefersReducedMotion ? 0.14 : 0.22,
               ease: EASE_SMOOTH,
             }}
-            className="fixed inset-2 z-50 flex h-[calc(100dvh-16px)] flex-col overflow-hidden rounded-[22px] border border-[#E7E4DC] bg-[#FAF9F6] shadow-[0_20px_54px_rgba(20,32,28,0.18)] sm:inset-auto sm:bottom-[100px] sm:right-6 sm:h-[580px] sm:max-h-[calc(100dvh-116px)] sm:w-[380px] sm:rounded-[24px]"
+            className="fixed inset-3 z-50 flex h-[calc(100dvh-24px)] flex-col overflow-visible drop-shadow-[0_20px_54px_rgba(20,32,28,0.22)] sm:inset-auto sm:bottom-[88px] sm:right-6 sm:h-[528px] sm:max-h-[calc(100dvh-178px)] sm:w-[376px]"
           >
-            {/* Header */}
-            <header className="flex shrink-0 items-center justify-between gap-3 border-b border-[#E7E4DC] bg-white px-4 py-3.5">
-              <div className="flex min-w-0 items-center gap-3">
-                <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#1E4D3B] text-white shadow-xs">
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    className="h-5 w-5"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19v-8.5Z"
-                      stroke="currentColor"
-                      strokeWidth="1.9"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                  <span
-                    className="absolute right-0 bottom-0 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#2E8B57]"
-                    aria-hidden="true"
-                  />
-                </div>
+            {/* Colored pitched roof cap seamlessly matching the header */}
+            <div className="relative z-[1] -mx-[8px] -mb-px h-[28px] shrink-0 sm:-mx-[10px] sm:h-[32px]">
+              <svg
+                viewBox="0 0 100 100"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+                className="h-full w-full overflow-visible"
+              >
+                <polygon
+                  points="0,100 50,6 100,100"
+                  className="fill-[#1E4D3B]"
+                />
+                <polyline
+                  points="0,100 50,6 100,100"
+                  fill="none"
+                  className="stroke-[#163B2D] stroke-[1.2] [stroke-linejoin:round] [vector-effect:non-scaling-stroke]"
+                />
+              </svg>
+            </div>
 
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <h2 className="truncate font-display text-[15px] font-semibold tracking-tight text-[#1C1E1C]">
+            {/* House walls container */}
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-b-[22px] border border-t-0 border-[#DCD9D0] bg-[#FAF9F6] sm:rounded-b-[24px]">
+              {/* Header */}
+              <header className="flex shrink-0 items-center justify-between gap-2.5 border-b border-[#163B2D] bg-[#1E4D3B] px-4 pt-1 pb-3 text-white">
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/12 text-white">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      className="h-5 w-5"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19v-8.5Z"
+                        stroke="currentColor"
+                        strokeWidth="1.9"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                    <span
+                      className="absolute right-0 bottom-0 h-2.5 w-2.5 rounded-full border-2 border-[#1E4D3B] bg-[#52C47F]"
+                      aria-hidden="true"
+                    />
+                  </div>
+
+                  <div className="min-w-0">
+                    <h2 className="truncate font-display text-[15px] font-semibold tracking-tight text-white">
                       Cohostal Guest Support
                     </h2>
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#EFF4F1] px-2 py-0.5 text-[10.5px] font-medium text-[#1E4D3B]">
+                    <p className="flex items-center gap-1.5 truncate text-xs text-[#D6E4DC]">
                       <span
-                        className="h-1.5 w-1.5 rounded-full bg-[#2E8B57]"
+                        className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#6AD893]"
                         aria-hidden="true"
                       />
-                      Online
-                    </span>
+                      <span className="truncate">Online · Here to help with your stay.</span>
+                    </p>
                   </div>
-                  <p className="truncate text-xs text-[#615850]">
-                    Here to help with your stay.
-                  </p>
                 </div>
-              </div>
 
-              <div className="flex shrink-0 items-center gap-1">
-                <button
-                  type="button"
-                  onClick={handleClearConversation}
-                  title="Start a new conversation"
-                  aria-label="Clear conversation"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#615850] transition-colors hover:bg-[#F1EFE9] hover:text-[#1C1E1C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] cursor-pointer"
-                >
-                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsOpen(false);
-                    launcherRef.current?.focus();
-                  }}
-                  aria-label="Close guest support chat"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#615850] transition-colors hover:bg-[#F1EFE9] hover:text-[#1C1E1C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] cursor-pointer"
-                >
-                  <X className="h-4 w-4" aria-hidden="true" />
-                </button>
-              </div>
-            </header>
+                <div className="flex shrink-0 items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={handleClearConversation}
+                    title="Start a new conversation"
+                    aria-label="Clear conversation"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/15 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
+                  >
+                    <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsOpen(false);
+                      launcherRef.current?.focus();
+                    }}
+                    aria-label="Close guest support chat"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/15 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+              </header>
 
             {/* Messages Thread */}
             <div
@@ -580,11 +597,12 @@ export function ChatWidget() {
                 </button>
               </div>
             </div>
+            </div>
           </motion.section>
         )}
       </AnimatePresence>
 
-      {/* Floating Launcher Button */}
+      {/* Home-Shaped Floating Launcher Button */}
       <button
         ref={launcherRef}
         type="button"
@@ -594,17 +612,31 @@ export function ChatWidget() {
         aria-label={
           isOpen ? 'Close Cohostal Guest Support' : 'Open Cohostal Guest Support'
         }
-        className="fixed bottom-6 right-6 z-50 inline-flex h-[58px] w-[58px] items-center justify-center rounded-full bg-[#1E4D3B] text-white shadow-[0_10px_28px_rgba(20,32,28,0.22)] transition-all duration-200 hover:scale-[1.04] hover:bg-[#163B2D] active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F6] sm:h-16 sm:w-16 cursor-pointer"
+        className="group/launcher fixed bottom-5 right-6 z-50 inline-flex h-[58px] w-[58px] items-center justify-center bg-transparent text-white transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:scale-[1.04] active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] focus-visible:ring-offset-4 focus-visible:ring-offset-[#FAF9F6] rounded-xl sm:h-[60px] sm:w-[60px] cursor-pointer"
       >
-        {isOpen ? (
-          <X className="h-6 w-6" aria-hidden="true" />
-        ) : (
-          <MessageSquare className="h-6 w-6" aria-hidden="true" />
-        )}
+        <svg
+          viewBox="0 0 64 64"
+          fill="none"
+          aria-hidden="true"
+          className="h-full w-full drop-shadow-[0_10px_22px_rgba(20,32,28,0.24)]"
+        >
+          <path
+            d="M32 5 6.5 25.5c-1.6 1.3-2.5 3.2-2.5 5.2V53a6 6 0 0 0 6 6h44a6 6 0 0 0 6-6V30.7c0-2-.9-3.9-2.5-5.2L32 5Z"
+            className="fill-[#1E4D3B] transition-colors duration-200 group-hover/launcher:fill-[#163B2D]"
+          />
+        </svg>
+
+        <span className="pointer-events-none absolute inset-0 flex items-center justify-center pt-2.5">
+          {isOpen ? (
+            <X className="h-[22px] w-[22px]" aria-hidden="true" />
+          ) : (
+            <MessageSquare className="h-[22px] w-[22px]" aria-hidden="true" />
+          )}
+        </span>
 
         {!isOpen && hasUnreadIndicator && (
           <span
-            className="absolute top-1.5 right-1.5 h-3 w-3 rounded-full border-2 border-[#1E4D3B] bg-[#A7C4B5]"
+            className="absolute top-[13px] right-[6px] h-3 w-3 rounded-full border-2 border-[#1E4D3B] bg-[#A7C4B5]"
             aria-hidden="true"
           />
         )}
