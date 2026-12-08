@@ -414,36 +414,41 @@ export function ChatWidget() {
             initial={
               prefersReducedMotion
                 ? { opacity: 0 }
-                : { opacity: 0, y: 14, scale: 0.97 }
+                : { opacity: 0, y: 16, scale: 0.94 }
             }
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={
               prefersReducedMotion
                 ? { opacity: 0 }
-                : { opacity: 0, y: 12, scale: 0.97 }
+                : { opacity: 0, y: 12, scale: 0.95 }
             }
             transition={{
-              duration: prefersReducedMotion ? 0.14 : 0.22,
+              duration: prefersReducedMotion ? 0.14 : 0.34,
               ease: EASE_SMOOTH,
             }}
-            className="fixed inset-x-0 top-[var(--chat-vv-top,0px)] z-50 flex h-[var(--chat-vv-height,100dvh)] w-full flex-col overflow-visible sm:inset-auto sm:bottom-[88px] sm:right-6 sm:h-[528px] sm:max-h-[calc(100dvh-178px)] sm:w-[376px] sm:drop-shadow-[0_20px_54px_rgba(20,32,28,0.22)]"
+            style={{ transformOrigin: 'bottom right' }}
+            className="fixed inset-x-0 top-[var(--chat-vv-top,0px)] z-50 flex h-[var(--chat-vv-height,100dvh)] w-full flex-col overflow-visible sm:inset-auto sm:bottom-[88px] sm:right-6 sm:h-[528px] sm:max-h-[calc(100dvh-160px)] sm:w-[376px] sm:drop-shadow-[0_20px_54px_rgba(20,32,28,0.22)] will-change-[transform,opacity]"
           >
-            {/* Colored pitched roof cap on desktop/tablet matching the header */}
-            <div className="relative z-[1] hidden sm:block -mx-[10px] -mb-px h-[32px] shrink-0">
+            {/* Clean smooth pitched roof cap matching the header */}
+            <div
+              className="relative z-[1] hidden sm:block -mx-[8px] -mb-px h-[32px] shrink-0 pointer-events-none"
+              aria-hidden="true"
+            >
               <svg
-                viewBox="0 0 100 100"
+                viewBox="0 0 392 32"
                 preserveAspectRatio="none"
-                aria-hidden="true"
                 className="h-full w-full overflow-visible"
               >
-                <polygon
-                  points="0,100 50,6 100,100"
+                <path
+                  d="M2 32 Q0 29 4 27 L191 3 Q196 1 201 3 L388 27 Q392 29 390 32 Z"
                   className="fill-[#1E4D3B]"
                 />
-                <polyline
-                  points="0,100 50,6 100,100"
+                <path
+                  d="M4 27 L191 3 Q196 1 201 3 L388 27"
                   fill="none"
-                  className="stroke-[#163B2D] stroke-[1.2] [stroke-linejoin:round] [vector-effect:non-scaling-stroke]"
+                  className="stroke-[#163B2D] stroke-[1.2]"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
                 />
               </svg>
             </div>
@@ -513,7 +518,7 @@ export function ChatWidget() {
 
             {/* Messages Thread */}
             <div
-              className="flex-1 overflow-y-auto overscroll-contain px-4 py-4 space-y-3.5"
+              className="flex-1 overflow-y-auto overscroll-contain px-4 py-4 space-y-3.5 scroll-smooth [scrollbar-width:thin] [scrollbar-color:#D5D1C6_transparent]"
               role="log"
               aria-live="polite"
               aria-relevant="additions text"
@@ -521,17 +526,29 @@ export function ChatWidget() {
               {messages.map((msg) => {
                 if (msg.role === 'user') {
                   return (
-                    <div key={msg.id} className="flex justify-end">
+                    <motion.div
+                      key={msg.id}
+                      initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.24, ease: EASE_SMOOTH }}
+                      className="flex justify-end"
+                    >
                       <div className="max-w-[86%] rounded-2xl rounded-br-sm bg-[#1E4D3B] px-3.5 py-2.5 text-sm sm:text-[13.5px] leading-[1.5] text-white shadow-xs whitespace-pre-wrap [overflow-wrap:anywhere] break-words">
                         {msg.content}
                       </div>
-                    </div>
+                    </motion.div>
                   );
                 }
 
                 if (msg.isError) {
                   return (
-                    <div key={msg.id} className="flex justify-start">
+                    <motion.div
+                      key={msg.id}
+                      initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.24, ease: EASE_SMOOTH }}
+                      className="flex justify-start"
+                    >
                       <div
                         role="alert"
                         className="max-w-[88%] rounded-2xl rounded-bl-sm border border-[#E5C5C0] bg-[#FDF6F5] px-3.5 py-3 text-[13px] text-[#7C2D25] shadow-xs"
@@ -553,14 +570,14 @@ export function ChatWidget() {
                               })
                             }
                             disabled={isSending}
-                            className="mt-2.5 inline-flex min-h-[44px] sm:min-h-[32px] items-center gap-1.5 rounded-full border border-[#D8B4AE] bg-white px-3.5 py-1.5 text-xs font-medium text-[#7C2D25] transition-colors hover:bg-[#FAF0EE] disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] cursor-pointer"
+                            className="mt-2.5 inline-flex min-h-[44px] sm:min-h-[32px] items-center gap-1.5 rounded-full border border-[#D8B4AE] bg-white px-3.5 py-1.5 text-xs font-medium text-[#7C2D25] transition-colors duration-200 hover:bg-[#FAF0EE] disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] cursor-pointer"
                           >
                             <RotateCcw className="h-3 w-3" aria-hidden="true" />
                             Retry
                           </button>
                         )}
                       </div>
-                    </div>
+                    </motion.div>
                   );
                 }
 
@@ -574,8 +591,11 @@ export function ChatWidget() {
                   !hasBookingForm;
 
                 return (
-                  <div
+                  <motion.div
                     key={msg.id}
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.26, ease: EASE_SMOOTH }}
                     className="flex flex-col items-start gap-2.5"
                   >
                     {(displayText.length > 0 || showTypingPlaceholder) && (
@@ -595,7 +615,7 @@ export function ChatWidget() {
                         />
                       </div>
                     )}
-                  </div>
+                  </motion.div>
                 );
               })}
 
@@ -606,7 +626,7 @@ export function ChatWidget() {
                       key={question}
                       type="button"
                       onClick={() => void dispatchMessage(question)}
-                      className="min-h-[44px] sm:min-h-[34px] rounded-full border border-[#D7DDD8] bg-white px-3.5 py-2 sm:px-3 sm:py-1.5 text-left text-xs font-medium text-[#1E4D3B] transition-colors hover:border-[#1E4D3B] hover:bg-[#EFF4F1] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] cursor-pointer"
+                      className="min-h-[44px] sm:min-h-[34px] rounded-full border border-[#D7DDD8] bg-white px-3.5 py-2 sm:px-3 sm:py-1.5 text-left text-xs font-medium text-[#1E4D3B] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-[#1E4D3B] hover:bg-[#EFF4F1] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] cursor-pointer motion-reduce:hover:translate-y-0"
                     >
                       {question}
                     </button>
@@ -663,7 +683,7 @@ export function ChatWidget() {
         aria-label={
           isOpen ? 'Close Cohostal Guest Support' : 'Open Cohostal Guest Support'
         }
-        className={`group/launcher fixed bottom-[calc(1rem+env(safe-area-inset-bottom)+var(--mobile-bottom-bar-offset,0px))] right-[max(1rem,env(safe-area-inset-right))] sm:bottom-[calc(1.25rem+var(--mobile-bottom-bar-offset,0px))] sm:right-6 z-50 inline-flex h-[58px] w-[58px] items-center justify-center bg-transparent text-white transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:scale-[1.04] active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] focus-visible:ring-offset-4 focus-visible:ring-offset-[#FAF9F6] rounded-xl sm:h-[60px] sm:w-[60px] cursor-pointer ${
+        className={`group/launcher fixed bottom-[calc(1rem+env(safe-area-inset-bottom)+var(--mobile-bottom-bar-offset,0px))] right-[max(1rem,env(safe-area-inset-right))] sm:bottom-[calc(1.25rem+var(--mobile-bottom-bar-offset,0px))] sm:right-6 z-50 inline-flex h-[58px] w-[58px] items-center justify-center bg-transparent text-white transition-[transform,filter] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:scale-[1.04] active:scale-[0.96] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] focus-visible:ring-offset-4 focus-visible:ring-offset-[#FAF9F6] rounded-xl sm:h-[60px] sm:w-[60px] cursor-pointer motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${
           isOpen ? 'max-sm:hidden' : ''
         }`}
       >
@@ -675,11 +695,11 @@ export function ChatWidget() {
         >
           <path
             d="M32 5 6.5 25.5c-1.6 1.3-2.5 3.2-2.5 5.2V53a6 6 0 0 0 6 6h44a6 6 0 0 0 6-6V30.7c0-2-.9-3.9-2.5-5.2L32 5Z"
-            className="fill-[#1E4D3B] transition-colors duration-200 group-hover/launcher:fill-[#163B2D]"
+            className="fill-[#1E4D3B] transition-colors duration-250 ease-out group-hover/launcher:fill-[#163B2D]"
           />
         </svg>
 
-        <span className="pointer-events-none absolute inset-0 flex items-center justify-center pt-2.5">
+        <span className="pointer-events-none absolute inset-0 flex items-center justify-center pt-2.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/launcher:scale-105">
           {isOpen ? (
             <X className="h-[22px] w-[22px]" aria-hidden="true" />
           ) : (

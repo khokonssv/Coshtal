@@ -3,9 +3,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   Building2,
-  Calculator,
-  CalendarClock,
-  Wifi,
 } from 'lucide-react';
 import {
   motion,
@@ -13,6 +10,7 @@ import {
   useScroll,
   useTransform,
 } from 'motion/react';
+import { HighlightsSection } from '../components/HighlightsSection';
 import { Reveal } from '../components/motion/Reveal';
 import { ResidencesCarousel } from '../components/ResidencesCarousel';
 import { useIntro } from '../context/IntroContext';
@@ -26,32 +24,6 @@ import {
   VIEWPORT_ONCE,
 } from '../lib/motion';
 
-const VALUE_PILLARS = [
-  {
-    icon: Building2,
-    metric: '8 Residences',
-    label: 'Curated Studios to 3-Bed Homes',
-    detail: 'Individually designed furnished homes across five coastal neighborhoods.',
-  },
-  {
-    icon: CalendarClock,
-    metric: '30+ Nights',
-    label: 'Flexible Medium-Term Terms',
-    detail: 'Structured for corporate projects, medical contracts, and relocations.',
-  },
-  {
-    icon: Wifi,
-    metric: 'All-Inclusive',
-    label: 'Utilities & 1 Gbps Fiber',
-    detail: 'Electricity, water, municipal services, and workspace internet bundled.',
-  },
-  {
-    icon: Calculator,
-    metric: 'Direct Desk',
-    label: 'Automated Real-Time Quoting',
-    detail: 'Immediate USD rate calculations or direct owner review when needed.',
-  },
-];
 
 export function HomePage() {
   const [heroImageFailed, setHeroImageFailed] = useState(false);
@@ -95,7 +67,7 @@ export function HomePage() {
 
   return (
     <div>
-      <section className="mx-auto max-w-[1280px] px-4 pt-3 pb-10 sm:px-6 sm:pt-4 md:pt-0 md:-mt-[74px] sm:pb-18">
+      <section className="mx-auto max-w-[1280px] px-4 pt-3 pb-4 sm:px-6 sm:pt-4 md:pt-0 md:-mt-[74px] sm:pb-6">
         <div
           ref={heroImageRef}
           className="relative flex min-h-[440px] sm:min-h-[580px] lg:min-h-[650px] items-center overflow-hidden rounded-[22px] sm:rounded-[26px] bg-[#EFECE5] shadow-[var(--shadow-card)]"
@@ -253,43 +225,9 @@ export function HomePage() {
           </motion.div>
         </div>
 
-        <motion.div
-          variants={stagger(0.09)}
-          initial="hidden"
-          whileInView="visible"
-          viewport={VIEWPORT_ONCE}
-          className="mx-auto mt-9 sm:mt-12 grid max-w-[1160px] grid-cols-1 gap-5 sm:gap-6 border-t border-[#E7E4DC] px-1 pt-8 sm:pt-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-[#E7E4DC] sm:px-2"
-        >
-          {VALUE_PILLARS.map((pillar, index) => {
-            const Icon = pillar.icon;
-            return (
-              <motion.div
-                key={pillar.metric}
-                variants={fadeUp(prefersReducedMotion, {
-                  distance: 20,
-                  duration: 0.55,
-                })}
-                className={`flex flex-col gap-1.5 ${
-                  index === 0 ? 'lg:pr-6' : 'lg:px-6'
-                } ${index === VALUE_PILLARS.length - 1 ? 'lg:pr-0' : ''}`}
-              >
-                <div className="mb-1 inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#EFF4F1] text-[#1E4D3B]">
-                  <Icon className="h-4 w-4" aria-hidden="true" />
-                </div>
-                <span className="font-display text-lg font-semibold text-[#1C1E1C] tabular-nums">
-                  {pillar.metric}
-                </span>
-                <span className="text-sm font-medium text-[#1E4D3B]">
-                  {pillar.label}
-                </span>
-                <p className="mt-0.5 text-xs text-[#525651] leading-relaxed">
-                  {pillar.detail}
-                </p>
-              </motion.div>
-            );
-          })}
-        </motion.div>
       </section>
+
+      <HighlightsSection />
 
       <ResidencesCarousel />
 
