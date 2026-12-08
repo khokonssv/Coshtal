@@ -24,7 +24,7 @@ export function PropertySelector({
 
   return (
     <fieldset className="flex flex-col gap-3" disabled={disabled}>
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <label
           htmlFor="quote-property-select"
           className="text-sm font-medium text-[#1C1E1C] leading-snug"
@@ -36,7 +36,7 @@ export function PropertySelector({
         </label>
         <Link
           to="/listings"
-          className="inline-flex min-h-[36px] items-center rounded-md px-1 text-xs font-medium text-[#1E4D3B] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] whitespace-nowrap shrink-0"
+          className="inline-flex min-h-[44px] items-center rounded-md px-1 text-xs font-medium text-[#1E4D3B] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] whitespace-nowrap shrink-0"
         >
           Browse all {PROPERTY_LISTINGS.length} residences
         </Link>
@@ -93,16 +93,16 @@ export function PropertySelector({
               <span aria-hidden="true">·</span>
               <span>{selectedListing.minimumNights}+ nights min</span>
             </div>
-            <p className="font-display text-sm font-semibold text-[#1C1E1C] truncate">
+            <p className="font-display text-sm font-semibold text-[#1C1E1C] break-words">
               {selectedListing.name}
             </p>
             <p className="text-xs text-[#525651] line-clamp-2 leading-relaxed">
               {selectedListing.subtitle}
             </p>
-            <div className="pt-1">
+            <div className="pt-0.5">
               <Link
                 to={`/properties/${selectedListing.slug}`}
-                className="inline-flex min-h-[36px] items-center rounded-md text-xs font-medium text-[#1E4D3B] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B]"
+                className="inline-flex min-h-[44px] items-center rounded-md text-xs font-medium text-[#1E4D3B] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B]"
               >
                 View residence specifications
               </Link>

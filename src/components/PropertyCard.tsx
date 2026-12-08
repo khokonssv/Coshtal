@@ -62,7 +62,7 @@ export function PropertyCard({
         />
       </div>
 
-      <div className="flex flex-1 flex-col justify-between gap-3 px-5 pt-4 pb-4">
+      <div className="flex flex-1 flex-col justify-between gap-3 px-4 pt-3.5 pb-4 sm:px-5 sm:pt-4">
         <div className="flex flex-col gap-2">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#525651] tabular-nums">
             <span className="font-medium text-[#1C1E1C]">
@@ -93,14 +93,14 @@ export function PropertyCard({
           </p>
         </div>
 
-        <div className="flex min-h-[36px] items-center justify-between gap-2.5 border-t border-[#ECEAE4] pt-3">
-          <span className="text-[11px] sm:text-xs font-medium text-[#525651] tabular-nums whitespace-nowrap shrink-0">
+        <div className="flex min-h-[44px] flex-wrap items-center justify-between gap-2 border-t border-[#ECEAE4] pt-3">
+          <span className="text-xs font-medium text-[#525651] tabular-nums">
             {property.minimumNights}+ nights min · Up to {property.maxGuests} guests
           </span>
 
           <span
             aria-hidden="true"
-            className="inline-flex items-center gap-2 rounded-full bg-[#1E4D3B] pl-3.5 pr-1 py-1 text-xs font-medium text-white shadow-xs transition-colors duration-150 group-hover:bg-[#163B2D] whitespace-nowrap shrink-0"
+            className="inline-flex min-h-[36px] items-center gap-2 rounded-full bg-[#1E4D3B] pl-3.5 pr-1 py-1 text-xs font-medium text-white shadow-xs transition-colors duration-150 group-hover:bg-[#163B2D] whitespace-nowrap shrink-0"
           >
             <span>View Details</span>
             <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-white text-[#1E4D3B] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:translate-y-0">

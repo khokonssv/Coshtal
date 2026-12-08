@@ -77,7 +77,7 @@ function FormattedChatContent({ text }: { text: string }) {
   const blocks = text.split(/\n{2,}/);
 
   return (
-    <div className="flex flex-col gap-2 text-[13.5px] leading-[1.55]">
+    <div className="flex flex-col gap-2 text-sm sm:text-[13.5px] leading-[1.55]">
       {blocks.map((block, blockIndex) => {
         const lines = block
           .split('\n')
@@ -208,6 +208,57 @@ export function ChatWidget() {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const mobileMq = window.matchMedia('(max-width: 639px)');
+    const syncViewportAndScrollLock = () => {
+      if (mobileMq.matches) {
+        document.body.style.overflow = 'hidden';
+        const vv = window.visualViewport;
+        if (vv) {
+          document.documentElement.style.setProperty(
+            '--chat-vv-height',
+            `${Math.round(vv.height)}px`
+          );
+          document.documentElement.style.setProperty(
+            '--chat-vv-top',
+            `${Math.round(vv.offsetTop)}px`
+          );
+        } else {
+          document.documentElement.style.removeProperty('--chat-vv-height');
+          document.documentElement.style.removeProperty('--chat-vv-top');
+        }
+      } else {
+        document.body.style.overflow = '';
+        document.documentElement.style.removeProperty('--chat-vv-height');
+        document.documentElement.style.removeProperty('--chat-vv-top');
+      }
+    };
+
+    const handleViewportResize = () => {
+      syncViewportAndScrollLock();
+      if (mobileMq.matches) {
+        scrollToBottom(false);
+      }
+    };
+
+    syncViewportAndScrollLock();
+    const vv = window.visualViewport;
+    vv?.addEventListener('resize', handleViewportResize);
+    vv?.addEventListener('scroll', syncViewportAndScrollLock);
+    mobileMq.addEventListener('change', syncViewportAndScrollLock);
+
+    return () => {
+      document.body.style.overflow = '';
+      document.documentElement.style.removeProperty('--chat-vv-height');
+      document.documentElement.style.removeProperty('--chat-vv-top');
+      vv?.removeEventListener('resize', handleViewportResize);
+      vv?.removeEventListener('scroll', syncViewportAndScrollLock);
+      mobileMq.removeEventListener('change', syncViewportAndScrollLock);
+    };
+  }, [isOpen, scrollToBottom]);
 
   useEffect(() => {
     return () => {
@@ -375,10 +426,10 @@ export function ChatWidget() {
               duration: prefersReducedMotion ? 0.14 : 0.22,
               ease: EASE_SMOOTH,
             }}
-            className="fixed inset-3 z-50 flex h-[calc(100dvh-24px)] flex-col overflow-visible drop-shadow-[0_20px_54px_rgba(20,32,28,0.22)] sm:inset-auto sm:bottom-[88px] sm:right-6 sm:h-[528px] sm:max-h-[calc(100dvh-178px)] sm:w-[376px]"
+            className="fixed inset-x-0 top-[var(--chat-vv-top,0px)] z-50 flex h-[var(--chat-vv-height,100dvh)] w-full flex-col overflow-visible sm:inset-auto sm:bottom-[88px] sm:right-6 sm:h-[528px] sm:max-h-[calc(100dvh-178px)] sm:w-[376px] sm:drop-shadow-[0_20px_54px_rgba(20,32,28,0.22)]"
           >
-            {/* Colored pitched roof cap seamlessly matching the header */}
-            <div className="relative z-[1] -mx-[8px] -mb-px h-[28px] shrink-0 sm:-mx-[10px] sm:h-[32px]">
+            {/* Colored pitched roof cap on desktop/tablet matching the header */}
+            <div className="relative z-[1] hidden sm:block -mx-[10px] -mb-px h-[32px] shrink-0">
               <svg
                 viewBox="0 0 100 100"
                 preserveAspectRatio="none"
@@ -398,9 +449,9 @@ export function ChatWidget() {
             </div>
 
             {/* House walls container */}
-            <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-b-[22px] border border-t-0 border-[#DCD9D0] bg-[#FAF9F6] sm:rounded-b-[24px]">
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-[#FAF9F6] sm:rounded-b-[24px] sm:border sm:border-t-0 sm:border-[#DCD9D0]">
               {/* Header */}
-              <header className="flex shrink-0 items-center justify-between gap-2.5 border-b border-[#163B2D] bg-[#1E4D3B] px-4 pt-1 pb-3 text-white">
+              <header className="flex shrink-0 items-center justify-between gap-2.5 border-b border-[#163B2D] bg-[#1E4D3B] px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 sm:pt-1 text-white">
                 <div className="flex min-w-0 items-center gap-3">
                   <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/12 text-white">
                     <svg
@@ -442,7 +493,7 @@ export function ChatWidget() {
                     onClick={handleClearConversation}
                     title="Start a new conversation"
                     aria-label="Clear conversation"
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/15 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
+                    className="inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-full text-white/85 transition-colors hover:bg-white/15 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
                   >
                     <RotateCcw className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -453,7 +504,7 @@ export function ChatWidget() {
                       launcherRef.current?.focus();
                     }}
                     aria-label="Close guest support chat"
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/15 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
+                    className="inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-full text-white/85 transition-colors hover:bg-white/15 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -462,7 +513,7 @@ export function ChatWidget() {
 
             {/* Messages Thread */}
             <div
-              className="flex-1 overflow-y-auto px-4 py-4 space-y-3.5"
+              className="flex-1 overflow-y-auto overscroll-contain px-4 py-4 space-y-3.5"
               role="log"
               aria-live="polite"
               aria-relevant="additions text"
@@ -471,7 +522,7 @@ export function ChatWidget() {
                 if (msg.role === 'user') {
                   return (
                     <div key={msg.id} className="flex justify-end">
-                      <div className="max-w-[84%] rounded-2xl rounded-br-sm bg-[#1E4D3B] px-3.5 py-2.5 text-[13.5px] leading-[1.5] text-white shadow-xs whitespace-pre-wrap break-words">
+                      <div className="max-w-[86%] rounded-2xl rounded-br-sm bg-[#1E4D3B] px-3.5 py-2.5 text-sm sm:text-[13.5px] leading-[1.5] text-white shadow-xs whitespace-pre-wrap [overflow-wrap:anywhere] break-words">
                         {msg.content}
                       </div>
                     </div>
@@ -490,7 +541,7 @@ export function ChatWidget() {
                             className="mt-0.5 h-4 w-4 shrink-0"
                             aria-hidden="true"
                           />
-                          <p className="leading-relaxed">{msg.content}</p>
+                          <p className="leading-relaxed [overflow-wrap:anywhere]">{msg.content}</p>
                         </div>
                         {msg.retryPrompt && (
                           <button
@@ -502,7 +553,7 @@ export function ChatWidget() {
                               })
                             }
                             disabled={isSending}
-                            className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-[#D8B4AE] bg-white px-3 py-1 text-xs font-medium text-[#7C2D25] transition-colors hover:bg-[#FAF0EE] disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] cursor-pointer"
+                            className="mt-2.5 inline-flex min-h-[44px] sm:min-h-[32px] items-center gap-1.5 rounded-full border border-[#D8B4AE] bg-white px-3.5 py-1.5 text-xs font-medium text-[#7C2D25] transition-colors hover:bg-[#FAF0EE] disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] cursor-pointer"
                           >
                             <RotateCcw className="h-3 w-3" aria-hidden="true" />
                             Retry
@@ -538,7 +589,7 @@ export function ChatWidget() {
                     )}
 
                     {hasBookingForm && (
-                      <div className="w-full max-w-[96%]">
+                      <div className="w-full max-w-full sm:max-w-[96%]">
                         <ChatBookingFormCard
                           onSubmitted={() => scrollToBottom(true)}
                         />
@@ -549,13 +600,13 @@ export function ChatWidget() {
               })}
 
               {!hasUserSpoken && !isSending && (
-                <div className="flex flex-wrap gap-1.5 pt-1">
+                <div className="flex flex-wrap gap-2 pt-1">
                   {SUGGESTED_QUESTIONS.map((question) => (
                     <button
                       key={question}
                       type="button"
                       onClick={() => void dispatchMessage(question)}
-                      className="rounded-full border border-[#D7DDD8] bg-white px-3 py-1.5 text-left text-xs font-medium text-[#1E4D3B] transition-colors hover:border-[#1E4D3B] hover:bg-[#EFF4F1] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] cursor-pointer"
+                      className="min-h-[44px] sm:min-h-[34px] rounded-full border border-[#D7DDD8] bg-white px-3.5 py-2 sm:px-3 sm:py-1.5 text-left text-xs font-medium text-[#1E4D3B] transition-colors hover:border-[#1E4D3B] hover:bg-[#EFF4F1] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] cursor-pointer"
                     >
                       {question}
                     </button>
@@ -567,8 +618,8 @@ export function ChatWidget() {
             </div>
 
             {/* Composer */}
-            <div className="shrink-0 border-t border-[#E7E4DC] bg-white px-3.5 py-3">
-              <div className="flex items-end gap-2 rounded-2xl border border-[#DCD9D0] bg-[#FAF9F6] px-3 py-2 focus-within:border-[#1E4D3B] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#1E4D3B]/15 transition-colors">
+            <div className="shrink-0 border-t border-[#E7E4DC] bg-white px-3.5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-3">
+              <div className="flex items-end gap-2 rounded-2xl border border-[#DCD9D0] bg-[#FAF9F6] px-3 py-1.5 sm:py-2 focus-within:border-[#1E4D3B] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#1E4D3B]/15 transition-colors">
                 <label htmlFor="cohostal-chat-input" className="sr-only">
                   Ask a question about Cohostal stays
                 </label>
@@ -584,16 +635,16 @@ export function ChatWidget() {
                   onKeyDown={handleTextareaKeyDown}
                   placeholder="Ask about residences, pricing, or dates..."
                   maxLength={2000}
-                  className="max-h-[108px] min-h-[24px] flex-1 resize-none bg-transparent py-0.5 text-[13.5px] leading-snug text-[#1C1E1C] placeholder:text-[#82796F] focus:outline-none"
+                  className="max-h-[108px] min-h-[44px] sm:min-h-[24px] flex-1 resize-none bg-transparent py-2.5 sm:py-0.5 text-base sm:text-[13.5px] leading-snug text-[#1C1E1C] placeholder:text-[#82796F] focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={handleSendSubmit}
                   disabled={!inputText.trim() || isSending}
                   aria-label="Send message"
-                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1E4D3B] text-white transition-colors hover:bg-[#163B2D] disabled:cursor-not-allowed disabled:bg-[#C3CDC7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] focus-visible:ring-offset-1 cursor-pointer"
+                  className="inline-flex h-11 w-11 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full bg-[#1E4D3B] text-white transition-colors hover:bg-[#163B2D] disabled:cursor-not-allowed disabled:bg-[#C3CDC7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] focus-visible:ring-offset-1 cursor-pointer"
                 >
-                  <Send className="h-3.5 w-3.5" aria-hidden="true" />
+                  <Send className="h-4 w-4 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -612,7 +663,9 @@ export function ChatWidget() {
         aria-label={
           isOpen ? 'Close Cohostal Guest Support' : 'Open Cohostal Guest Support'
         }
-        className="group/launcher fixed bottom-5 right-6 z-50 inline-flex h-[58px] w-[58px] items-center justify-center bg-transparent text-white transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:scale-[1.04] active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] focus-visible:ring-offset-4 focus-visible:ring-offset-[#FAF9F6] rounded-xl sm:h-[60px] sm:w-[60px] cursor-pointer"
+        className={`group/launcher fixed bottom-[calc(1rem+env(safe-area-inset-bottom)+var(--mobile-bottom-bar-offset,0px))] right-[max(1rem,env(safe-area-inset-right))] sm:bottom-[calc(1.25rem+var(--mobile-bottom-bar-offset,0px))] sm:right-6 z-50 inline-flex h-[58px] w-[58px] items-center justify-center bg-transparent text-white transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:scale-[1.04] active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] focus-visible:ring-offset-4 focus-visible:ring-offset-[#FAF9F6] rounded-xl sm:h-[60px] sm:w-[60px] cursor-pointer ${
+          isOpen ? 'max-sm:hidden' : ''
+        }`}
       >
         <svg
           viewBox="0 0 64 64"

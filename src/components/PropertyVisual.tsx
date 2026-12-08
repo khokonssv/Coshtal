@@ -28,7 +28,7 @@ export function ArchitecturalPlanPlate({
         <span className="font-display text-xs font-semibold tracking-tight text-[#1C1E1C] truncate">
           {architecturalPlan.scaleLabel}
         </span>
-        <span className="text-[11px] font-medium text-[#525651] tabular-nums whitespace-nowrap shrink-0">
+        <span className="text-xs font-medium text-[#525651] tabular-nums whitespace-nowrap shrink-0">
           {property.areaSqFt.toLocaleString('en-US')} sq ft · {architecturalPlan.exposure}
         </span>
       </div>
@@ -86,7 +86,7 @@ export function ArchitecturalPlanPlate({
         </svg>
       </div>
 
-      <div className="flex items-center justify-between gap-2 border-t border-[#DCD7CA] pt-2 text-[11px] text-[#525651]">
+      <div className="flex items-center justify-between gap-2 border-t border-[#DCD7CA] pt-2 text-xs text-[#525651]">
         <span className="truncate">{property.neighborhood}</span>
         <span className="whitespace-nowrap shrink-0">{property.orientation}</span>
       </div>

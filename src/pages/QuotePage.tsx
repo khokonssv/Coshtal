@@ -129,14 +129,14 @@ export function QuotePage() {
   return (
     <section
       id="quote-form"
-      className="mx-auto max-w-[920px] px-5 pt-12 pb-16 sm:px-8 sm:pt-16 sm:pb-24"
+      className="mx-auto max-w-[920px] px-4 pt-8 pb-14 sm:px-8 sm:pt-16 sm:pb-24"
     >
       <Reveal immediate distance={16} duration={0.5}>
-        <div className="mx-auto max-w-[640px] text-center mb-8 sm:mb-10">
-          <h1 className="font-display text-3xl font-semibold tracking-tight text-[#1C1E1C] sm:text-4xl [text-wrap:balance]">
+        <div className="mx-auto max-w-[640px] text-center mb-6 sm:mb-10">
+          <h1 className="font-display text-[1.875rem] font-semibold tracking-tight text-[#1C1E1C] sm:text-4xl [text-wrap:balance]">
             Request Your Rental Quote
           </h1>
-          <p className="mt-3 text-base text-[#525651] leading-relaxed">
+          <p className="mt-2.5 sm:mt-3 text-base text-[#525651] leading-relaxed">
             Tell us about your stay and we&apos;ll prepare a personalized rental
             quote.
           </p>
@@ -146,7 +146,7 @@ export function QuotePage() {
       <Reveal immediate delay={0.08} distance={18} duration={0.55}>
         <div
           ref={formCardRef}
-          className="rounded-2xl border border-[#E7E4DC] bg-white p-6 shadow-[var(--shadow-card)] sm:p-10"
+          className="rounded-2xl border border-[#E7E4DC] bg-white p-4 shadow-[var(--shadow-card)] sm:p-10"
         >
           <AnimatePresence mode="wait">
             {quoteResult ? (

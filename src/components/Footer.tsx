@@ -3,7 +3,7 @@ import { Link } from '../context/RouterContext';
 export function Footer() {
   return (
     <footer className="border-t border-[#E7E4DC] bg-[#FAF9F6]">
-      <div className="mx-auto max-w-[1160px] px-5 py-12 sm:px-8 sm:py-14">
+      <div className="mx-auto max-w-[1160px] px-4 pt-12 pb-[calc(5.75rem+env(safe-area-inset-bottom))] sm:px-8 sm:pt-14 md:pb-24 lg:pb-14">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:items-start">
           <div className="md:col-span-6">
             <p className="font-display text-base font-semibold text-[#1C1E1C]">
@@ -16,7 +16,7 @@ export function Footer() {
 
           <nav
             aria-label="Footer"
-            className="grid grid-cols-2 gap-x-8 gap-y-2 sm:flex sm:flex-wrap sm:items-center sm:gap-x-7 sm:gap-y-3 md:col-span-6 md:justify-end text-sm font-medium text-[#525651]"
+            className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-7 sm:gap-y-3 md:col-span-6 md:justify-end text-sm font-medium text-[#525651]"
           >
             <Link
               to="/"

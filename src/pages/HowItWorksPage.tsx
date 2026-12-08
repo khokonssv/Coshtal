@@ -102,29 +102,29 @@ export function HowItWorksPage() {
   return (
     <div className="bg-[#FAF9F6] text-[#14201C]">
       {/* HERO */}
-      <section className="pt-16 pb-14 md:pt-24 md:pb-[72px]">
-        <div className="mx-auto flex max-w-[1280px] flex-wrap items-end justify-between gap-12 px-5 sm:px-8">
+      <section className="pt-9 pb-10 sm:pt-16 sm:pb-14 md:pt-24 md:pb-[72px]">
+        <div className="mx-auto flex max-w-[1280px] flex-wrap items-end justify-between gap-8 sm:gap-12 px-4 sm:px-8">
           <Reveal
             immediate
             distance={24}
             duration={0.65}
-            className="flex max-w-[760px] flex-1 basis-[520px] flex-col gap-6"
+            className="flex max-w-[760px] min-w-0 flex-1 basis-full sm:basis-[520px] flex-col gap-4 sm:gap-6"
           >
             <span className="text-[13px] font-semibold uppercase tracking-[0.14em] text-[#1F4D3F]">
               Extended stay process
             </span>
-            <h1 className="font-display text-[clamp(2.75rem,6vw,4.5rem)] font-semibold leading-[1.02] tracking-[-0.035em] text-[#14201C]">
+            <h1 className="font-display text-[clamp(2rem,8.5vw,2.75rem)] sm:text-[clamp(2.75rem,6vw,4.5rem)] font-semibold leading-[1.05] sm:leading-[1.02] tracking-[-0.035em] text-[#14201C]">
               Furnished stays without guesswork
             </h1>
-            <p className="max-w-[620px] text-lg sm:text-[20px] leading-[1.6] text-[#4F5C57]">
+            <p className="max-w-[620px] text-base sm:text-[20px] leading-[1.6] text-[#4F5C57]">
               From browsing our {PROPERTY_LISTINGS.length} residences to
               receiving an itemized USD quote, every step is built for clarity
               and speed.
             </p>
-            <div className="mt-2 flex flex-wrap gap-3">
+            <div className="mt-2 flex flex-col sm:flex-row sm:flex-wrap gap-3">
               <Link
                 to="/quote"
-                className="group/btn inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-full border border-[#1F4D3F] bg-[#1F4D3F] px-6 text-[15px] font-semibold text-white transition-[transform,background-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:bg-[#173B30] hover:shadow-[0_10px_24px_rgba(31,77,63,0.28)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1F4D3F] focus-visible:ring-offset-3 whitespace-nowrap shrink-0"
+                className="group/btn inline-flex w-full sm:w-auto min-h-[48px] items-center justify-center gap-2.5 rounded-full border border-[#1F4D3F] bg-[#1F4D3F] px-6 text-[15px] font-semibold text-white transition-[transform,background-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:bg-[#173B30] hover:shadow-[0_10px_24px_rgba(31,77,63,0.28)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1F4D3F] focus-visible:ring-offset-3 whitespace-nowrap shrink-0"
               >
                 <span>Request Quote</span>
                 <ArrowRight
@@ -134,7 +134,7 @@ export function HowItWorksPage() {
               </Link>
               <Link
                 to="/listings"
-                className="inline-flex min-h-[48px] items-center justify-center rounded-full border border-[#CFD8D3] bg-white px-6 text-[15px] font-semibold text-[#14201C] transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-[#1F4D3F] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1F4D3F] focus-visible:ring-offset-3 whitespace-nowrap shrink-0"
+                className="inline-flex w-full sm:w-auto min-h-[48px] items-center justify-center rounded-full border border-[#CFD8D3] bg-white px-6 text-[15px] font-semibold text-[#14201C] transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-[#1F4D3F] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1F4D3F] focus-visible:ring-offset-3 whitespace-nowrap shrink-0"
               >
                 Browse Residences
               </Link>
@@ -146,29 +146,29 @@ export function HowItWorksPage() {
             delay={0.1}
             distance={24}
             duration={0.65}
-            className="min-w-[280px] flex-initial basis-[380px] rounded-[24px] border border-[#E4E1D6] bg-white px-7 py-2"
+            className="w-full sm:w-auto min-w-0 flex-initial basis-full sm:basis-[380px] rounded-[20px] sm:rounded-[24px] border border-[#E4E1D6] bg-white px-5 sm:px-7 py-1 sm:py-2"
           >
-            <div className="flex items-baseline justify-between gap-4 border-b border-[#E4E1D6] py-[22px]">
-              <strong className="font-display text-[34px] font-semibold leading-none tracking-[-0.03em] text-[#1F4D3F] tabular-nums">
+            <div className="flex items-baseline justify-between gap-4 border-b border-[#E4E1D6] py-4 sm:py-[22px]">
+              <strong className="font-display text-2xl sm:text-[34px] font-semibold leading-none tracking-[-0.03em] text-[#1F4D3F] tabular-nums shrink-0">
                 {PROPERTY_LISTINGS.length}
               </strong>
-              <span className="text-[15px] text-[#4F5C57]">
+              <span className="text-sm sm:text-[15px] text-right text-[#4F5C57]">
                 furnished residences
               </span>
             </div>
-            <div className="flex items-baseline justify-between gap-4 border-b border-[#E4E1D6] py-[22px]">
-              <strong className="font-display text-[34px] font-semibold leading-none tracking-[-0.03em] text-[#1F4D3F] tabular-nums">
+            <div className="flex items-baseline justify-between gap-4 border-b border-[#E4E1D6] py-4 sm:py-[22px]">
+              <strong className="font-display text-2xl sm:text-[34px] font-semibold leading-none tracking-[-0.03em] text-[#1F4D3F] tabular-nums shrink-0">
                 30–180
               </strong>
-              <span className="text-[15px] text-[#4F5C57]">
+              <span className="text-sm sm:text-[15px] text-right text-[#4F5C57]">
                 night flexible stays
               </span>
             </div>
-            <div className="flex items-baseline justify-between gap-4 py-[22px]">
-              <strong className="font-display text-[34px] font-semibold leading-none tracking-[-0.03em] text-[#1F4D3F] tabular-nums">
+            <div className="flex items-baseline justify-between gap-4 py-4 sm:py-[22px]">
+              <strong className="font-display text-2xl sm:text-[34px] font-semibold leading-none tracking-[-0.03em] text-[#1F4D3F] tabular-nums shrink-0">
                 1 Gbps
               </strong>
-              <span className="text-[15px] text-[#4F5C57]">
+              <span className="text-sm sm:text-[15px] text-right text-[#4F5C57]">
                 fiber, utilities included
               </span>
             </div>
@@ -177,13 +177,13 @@ export function HowItWorksPage() {
       </section>
 
       {/* STEPS (HOUSES) */}
-      <section className="border-y border-[#E4E1D6] bg-[#F3F1EA] py-16 sm:pt-[72px] sm:pb-[104px]">
-        <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
-          <div className="mb-14 flex max-w-[640px] flex-col gap-3.5">
+      <section className="border-y border-[#E4E1D6] bg-[#F3F1EA] py-12 sm:pt-[72px] sm:pb-[104px]">
+        <div className="mx-auto max-w-[1280px] px-4 sm:px-8">
+          <div className="mb-8 sm:mb-14 flex max-w-[640px] flex-col gap-3 sm:gap-3.5">
             <span className="text-[13px] font-semibold uppercase tracking-[0.14em] text-[#1F4D3F]">
               The process
             </span>
-            <h2 className="font-display text-[clamp(2rem,4vw,2.75rem)] font-semibold leading-[1.1] tracking-[-0.02em] text-[#14201C]">
+            <h2 className="font-display text-[clamp(1.65rem,5vw,2rem)] sm:text-[clamp(2rem,4vw,2.75rem)] font-semibold leading-[1.1] tracking-[-0.02em] text-[#14201C]">
               Three steps to your quote
             </h2>
           </div>
@@ -193,7 +193,7 @@ export function HowItWorksPage() {
             initial="hidden"
             whileInView="visible"
             viewport={VIEWPORT_ONCE}
-            className="group/houses flex flex-wrap items-stretch gap-x-14 gap-y-10 px-[14px]"
+            className="group/houses flex flex-wrap items-stretch gap-x-14 gap-y-8 sm:gap-y-10 px-0 sm:px-[14px]"
           >
             {PROCESS_STEPS.map((step) => {
               const Icon = step.icon;
@@ -204,10 +204,10 @@ export function HowItWorksPage() {
                     distance: 28,
                     duration: 0.75,
                   })}
-                  className="group/house flex min-w-0 flex-1 basis-[320px] flex-col"
+                  className="group/house flex min-w-0 flex-1 basis-full sm:basis-[300px] lg:basis-[320px] flex-col"
                 >
                   <div className="flex flex-1 flex-col will-change-transform transition-[transform,filter,opacity] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/houses:opacity-72 group-hover/house:!opacity-100 group-hover/house:[transform:translateY(-8px)] group-focus-within/house:!opacity-100 group-focus-within/house:[transform:translateY(-8px)] group-hover/house:drop-shadow-[0_20px_24px_rgba(20,32,28,0.14)] group-focus-within/house:drop-shadow-[0_20px_24px_rgba(20,32,28,0.14)] motion-reduce:transition-none motion-reduce:group-hover/house:[transform:none] motion-reduce:group-hover/houses:opacity-100">
-                    <div className="relative z-[1] -mx-[14px] -mb-px h-[76px]">
+                    <div className="relative z-[1] mx-0 sm:-mx-[14px] -mb-px h-[68px] sm:h-[76px]">
                       <svg
                         viewBox="0 0 100 100"
                         preserveAspectRatio="none"
@@ -220,7 +220,7 @@ export function HowItWorksPage() {
                         />
                       </svg>
                       <div
-                        className={`absolute bottom-[10px] left-1/2 flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-[#1F4D3F] font-display text-[15px] font-semibold tabular-nums [transform:translateX(-50%)_scale(1)] transition-[background-color,color,transform] duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/house:[transform:translateX(-50%)_scale(1.1)] motion-reduce:transition-none motion-reduce:group-hover/house:[transform:translateX(-50%)_scale(1)] ${
+                        className={`absolute bottom-[8px] sm:bottom-[10px] left-1/2 flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-[#1F4D3F] font-display text-[15px] font-semibold tabular-nums [transform:translateX(-50%)_scale(1)] transition-[background-color,color,transform] duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/house:[transform:translateX(-50%)_scale(1.1)] motion-reduce:transition-none motion-reduce:group-hover/house:[transform:translateX(-50%)_scale(1)] ${
                           step.done
                             ? 'bg-[#1F4D3F] text-white'
                             : 'bg-white text-[#1F4D3F] group-hover/house:bg-[#1F4D3F] group-hover/house:text-white'
@@ -230,11 +230,11 @@ export function HowItWorksPage() {
                       </div>
                     </div>
 
-                    <div className="flex flex-1 flex-col gap-3.5 rounded-b-[24px] border border-t-0 border-[#E4E1D6] bg-white px-8 pt-8 pb-10 transition-colors duration-[320ms] ease-out group-hover/house:border-[#1F4D3F] motion-reduce:transition-none">
+                    <div className="flex flex-1 flex-col gap-3.5 rounded-b-[24px] border border-t-0 border-[#E4E1D6] bg-white px-5 pt-7 pb-8 sm:px-8 sm:pt-8 sm:pb-10 transition-colors duration-[320ms] ease-out group-hover/house:border-[#1F4D3F] motion-reduce:transition-none">
                       <div className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-[#EAF0EC] text-[#1F4D3F] transition-[transform,background-color,color] duration-300 ease-out group-hover/house:[transform:rotate(-6deg)_scale(1.06)] motion-reduce:transition-none">
                         <Icon className="h-6 w-6" strokeWidth={1.8} aria-hidden="true" />
                       </div>
-                      <h3 className="font-display text-2xl font-semibold tracking-[-0.02em] text-[#14201C] transition-colors duration-[320ms] ease-out group-hover/house:text-[#1F4D3F] motion-reduce:transition-none">
+                      <h3 className="font-display text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[#14201C] transition-colors duration-[320ms] ease-out group-hover/house:text-[#1F4D3F] motion-reduce:transition-none">
                         {step.title}
                       </h3>
                       <p className="text-base leading-[1.65] text-[#4F5C57]">
@@ -250,13 +250,13 @@ export function HowItWorksPage() {
       </section>
 
       {/* USE CASES */}
-      <section className="py-16 sm:py-[112px]">
-        <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
-          <div className="mb-12 flex max-w-[640px] flex-col gap-3.5">
+      <section className="py-12 sm:py-[112px]">
+        <div className="mx-auto max-w-[1280px] px-4 sm:px-8">
+          <div className="mb-8 sm:mb-12 flex max-w-[640px] flex-col gap-3 sm:gap-3.5">
             <span className="text-[13px] font-semibold uppercase tracking-[0.14em] text-[#1F4D3F]">
               Who it is for
             </span>
-            <h2 className="font-display text-[clamp(2rem,4vw,2.75rem)] font-semibold leading-[1.1] tracking-[-0.02em] text-[#14201C]">
+            <h2 className="font-display text-[clamp(1.65rem,5vw,2rem)] sm:text-[clamp(2rem,4vw,2.75rem)] font-semibold leading-[1.1] tracking-[-0.02em] text-[#14201C]">
               Built for every medium-term need
             </h2>
           </div>
@@ -266,7 +266,7 @@ export function HowItWorksPage() {
             initial="hidden"
             whileInView="visible"
             viewport={VIEWPORT_ONCE}
-            className="flex flex-wrap gap-5"
+            className="flex flex-wrap gap-4 sm:gap-5"
           >
             {USE_CASES.map((item) => {
               const Icon = item.icon;
@@ -277,13 +277,13 @@ export function HowItWorksPage() {
                     distance: 28,
                     duration: 0.7,
                   })}
-                  className="group/need flex min-w-0 flex-1 basis-[260px] flex-col"
+                  className="group/need flex min-w-0 flex-1 basis-full sm:basis-[260px] flex-col"
                 >
-                  <div className="flex flex-1 flex-col gap-3.5 rounded-[24px] border border-[#E4E1D6] bg-white p-8 will-change-transform transition-[transform,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/need:[transform:translateY(-6px)] group-hover/need:border-[#1F4D3F] group-hover/need:shadow-[0_18px_36px_rgba(20,32,28,0.1)] motion-reduce:transition-none motion-reduce:group-hover/need:[transform:none]">
+                  <div className="flex flex-1 flex-col gap-3.5 rounded-[22px] sm:rounded-[24px] border border-[#E4E1D6] bg-white p-6 sm:p-8 will-change-transform transition-[transform,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/need:[transform:translateY(-6px)] group-hover/need:border-[#1F4D3F] group-hover/need:shadow-[0_18px_36px_rgba(20,32,28,0.1)] motion-reduce:transition-none motion-reduce:group-hover/need:[transform:none]">
                     <div className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-[#EAF0EC] text-[#1F4D3F] transition-[transform,background-color,color] duration-300 ease-out group-hover/need:bg-[#1F4D3F] group-hover/need:text-white motion-reduce:transition-none">
                       <Icon className="h-6 w-6" strokeWidth={1.8} aria-hidden="true" />
                     </div>
-                    <h3 className="font-display text-[21px] font-semibold tracking-[-0.02em] text-[#14201C]">
+                    <h3 className="font-display text-lg sm:text-[21px] font-semibold tracking-[-0.02em] text-[#14201C]">
                       {item.title}
                     </h3>
                     <p className="text-[15.5px] leading-[1.65] text-[#4F5C57]">
@@ -298,21 +298,21 @@ export function HowItWorksPage() {
       </section>
 
       {/* FAQ */}
-      <section className="pt-6 pb-20 sm:pb-[112px]">
-        <div className="mx-auto flex max-w-[1280px] flex-wrap items-start gap-x-24 gap-y-12 px-5 sm:px-8">
-          <div className="flex max-w-[380px] flex-1 basis-[280px] flex-col gap-3.5">
+      <section className="pt-4 pb-12 sm:pt-6 sm:pb-[112px]">
+        <div className="mx-auto flex max-w-[1280px] flex-wrap items-start gap-x-24 gap-y-8 sm:gap-y-12 px-4 sm:px-8">
+          <div className="flex max-w-[380px] min-w-0 flex-1 basis-full md:basis-[280px] flex-col gap-3 sm:gap-3.5">
             <span className="text-[13px] font-semibold uppercase tracking-[0.14em] text-[#1F4D3F]">
               FAQ
             </span>
-            <h2 className="font-display text-[clamp(2rem,4vw,2.75rem)] font-semibold leading-[1.1] tracking-[-0.02em] text-[#14201C]">
+            <h2 className="font-display text-[clamp(1.65rem,5vw,2rem)] sm:text-[clamp(2rem,4vw,2.75rem)] font-semibold leading-[1.1] tracking-[-0.02em] text-[#14201C]">
               Common questions
             </h2>
-            <p className="text-[17px] leading-[1.6] text-[#4F5C57]">
+            <p className="text-base sm:text-[17px] leading-[1.6] text-[#4F5C57]">
               Quick answers about quotes, approvals and payment.
             </p>
           </div>
 
-          <div className="min-w-0 flex-[2] basis-[480px] border-t border-[#E4E1D6]">
+          <div className="min-w-0 flex-[2] basis-full md:basis-[440px] lg:basis-[480px] border-t border-[#E4E1D6]">
             {FAQ_ITEMS.map((faq, index) => {
               const isOpen = openFaqIndex === index;
               const questionId = `${faq.id}-q`;
@@ -327,9 +327,9 @@ export function HowItWorksPage() {
                       aria-expanded={isOpen}
                       aria-controls={answerId}
                       onClick={() => toggleFaq(index)}
-                      className="group/faq flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-6 py-[26px] text-left text-[#14201C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1F4D3F] focus-visible:ring-offset-3"
+                      className="group/faq flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-4 sm:gap-6 py-5 sm:py-[26px] text-left text-[#14201C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1F4D3F] focus-visible:ring-offset-3"
                     >
-                      <span className="font-display text-[19px] font-semibold tracking-[-0.01em] transition-colors duration-200 group-hover/faq:text-[#1F4D3F]">
+                      <span className="font-display text-base sm:text-[19px] font-semibold tracking-[-0.01em] transition-colors duration-200 group-hover/faq:text-[#1F4D3F]">
                         {faq.question}
                       </span>
                       <span
@@ -353,7 +353,7 @@ export function HowItWorksPage() {
                     }`}
                   >
                     <div className="min-h-0 overflow-hidden">
-                      <p className="pb-7 pr-0 text-[16.5px] leading-[1.7] text-[#4F5C57] sm:pr-[60px]">
+                      <p className="pb-6 sm:pb-7 pr-0 text-base sm:text-[16.5px] leading-[1.7] text-[#4F5C57] sm:pr-[60px]">
                         {faq.answer}
                       </p>
                     </div>
@@ -366,42 +366,42 @@ export function HowItWorksPage() {
       </section>
 
       {/* CTA */}
-      <section className="pb-20 sm:pb-[112px]">
-        <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
-          <div className="relative flex flex-wrap items-center justify-between gap-10 overflow-hidden rounded-[24px] bg-[#1F4D3F] px-7 py-12 text-white sm:rounded-[32px] sm:px-16 sm:py-[72px]">
+      <section className="pb-12 sm:pb-[112px]">
+        <div className="mx-auto max-w-[1280px] px-4 sm:px-8">
+          <div className="relative flex flex-wrap items-center justify-between gap-7 sm:gap-10 overflow-hidden rounded-[22px] bg-[#1F4D3F] px-6 py-9 text-white sm:rounded-[32px] sm:px-16 sm:py-[72px]">
             <svg
               viewBox="0 0 200 200"
               fill="none"
               stroke="rgba(255,255,255,0.08)"
               strokeWidth="2"
               aria-hidden="true"
-              className="pointer-events-none absolute -right-10 -bottom-[70px] h-[360px] w-[360px]"
+              className="pointer-events-none absolute -right-10 -bottom-[70px] h-[240px] w-[240px] sm:h-[360px] sm:w-[360px]"
             >
               <path d="M10 100L100 20l90 80" />
               <path d="M30 90v100h140V90" />
               <path d="M85 190v-60h30v60" />
             </svg>
 
-            <div className="relative flex max-w-[560px] flex-col gap-3.5">
-              <h2 className="font-display text-[clamp(2rem,4vw,2.75rem)] font-semibold leading-[1.1] tracking-[-0.02em] text-white">
+            <div className="relative flex max-w-[560px] flex-col gap-3 sm:gap-3.5">
+              <h2 className="font-display text-[clamp(1.65rem,5vw,2rem)] sm:text-[clamp(2rem,4vw,2.75rem)] font-semibold leading-[1.1] tracking-[-0.02em] text-white">
                 Ready to price your stay?
               </h2>
-              <p className="text-lg leading-[1.6] text-white/82">
+              <p className="text-base sm:text-lg leading-[1.6] text-white/82">
                 Select one of our {PROPERTY_LISTINGS.length} residences or jump
                 straight to the quote form.
               </p>
             </div>
 
-            <div className="relative flex flex-wrap gap-3">
+            <div className="relative flex w-full sm:w-auto flex-col sm:flex-row sm:flex-wrap gap-3">
               <Link
                 to="/listings"
-                className="inline-flex min-h-[48px] items-center justify-center rounded-full border border-white/45 bg-transparent px-6 text-[15px] font-semibold text-white transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-3 focus-visible:ring-offset-[#1F4D3F] whitespace-nowrap shrink-0"
+                className="inline-flex w-full sm:w-auto min-h-[48px] items-center justify-center rounded-full border border-white/45 bg-transparent px-6 text-[15px] font-semibold text-white transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-3 focus-visible:ring-offset-[#1F4D3F] whitespace-nowrap shrink-0"
               >
                 Browse Residences
               </Link>
               <Link
                 to="/quote"
-                className="group/cta inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-full border border-white bg-white px-6 text-[15px] font-semibold text-[#14201C] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(0,0,0,0.25)] focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-3 focus-visible:ring-offset-[#1F4D3F] whitespace-nowrap shrink-0"
+                className="group/cta inline-flex w-full sm:w-auto min-h-[48px] items-center justify-center gap-2.5 rounded-full border border-white bg-white px-6 text-[15px] font-semibold text-[#14201C] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(0,0,0,0.25)] focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-3 focus-visible:ring-offset-[#1F4D3F] whitespace-nowrap shrink-0"
               >
                 <span>Request Quote</span>
                 <ArrowRight

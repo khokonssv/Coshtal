@@ -307,25 +307,25 @@ export function QuoteResultCard({
             distance: 12,
             duration: 0.45,
           })}
-          className="grid grid-cols-1 gap-x-8 gap-y-4 rounded-xl border border-[#ECEAE4] bg-[#FAF9F6]/70 p-5 sm:grid-cols-2"
+          className="grid grid-cols-1 gap-x-8 gap-y-4 rounded-xl border border-[#ECEAE4] bg-[#FAF9F6]/70 p-4 sm:p-5 sm:grid-cols-2"
         >
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1 min-w-0">
             <dt className="text-xs font-medium text-[#525651]">Name</dt>
-            <dd className="text-[15px] font-medium text-[#1C1E1C]">
+            <dd className="text-[15px] font-medium text-[#1C1E1C] [overflow-wrap:anywhere]">
               {quote.guestName}
             </dd>
           </div>
 
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1 min-w-0">
             <dt className="text-xs font-medium text-[#525651]">Email</dt>
             <dd className="text-[15px] font-medium text-[#1C1E1C] break-all">
               {quote.guestEmail || '—'}
             </dd>
           </div>
 
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1 min-w-0">
             <dt className="text-xs font-medium text-[#525651]">Property</dt>
-            <dd className="text-[15px] font-medium text-[#1C1E1C]">
+            <dd className="text-[15px] font-medium text-[#1C1E1C] [overflow-wrap:anywhere]">
               {quote.property}
             </dd>
           </div>
@@ -474,7 +474,7 @@ export function QuoteResultCard({
               type="button"
               onClick={onCheckApprovalNow}
               disabled={isCheckingApproval}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 self-start rounded-lg border border-[#D9C695] bg-white px-4 py-2 text-xs font-medium text-[#5C4410] transition-colors hover:bg-[#FAF4E4] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8A6616] disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 self-start rounded-lg border border-[#D9C695] bg-white px-4 py-2 text-xs font-medium text-[#5C4410] transition-colors hover:bg-[#FAF4E4] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8A6616] disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <RefreshCw
                 aria-hidden="true"
@@ -486,32 +486,32 @@ export function QuoteResultCard({
       </div>
 
       <div className="flex flex-col gap-6">
-        <div className="flex flex-col gap-1">
-          <h2 className="font-display text-2xl font-semibold tracking-tight text-[#1C1E1C]">
+        <div className="flex flex-col gap-1 min-w-0">
+          <h2 className="font-display text-xl sm:text-2xl font-semibold tracking-tight text-[#1C1E1C]">
             Estimated Stay Quote
           </h2>
-          <p className="text-sm text-[#525651]">
+          <p className="text-sm text-[#525651] [overflow-wrap:anywhere]">
             Prepared for {quote.guestName} · {quote.property}
           </p>
         </div>
 
         <dl className="grid grid-cols-1 gap-x-8 gap-y-4 border-t border-[#ECEAE4] pt-6 sm:grid-cols-2">
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1 min-w-0">
             <dt className="text-xs font-medium text-[#525651]">Property</dt>
-            <dd className="text-[15px] font-medium text-[#1C1E1C]">
+            <dd className="text-[15px] font-medium text-[#1C1E1C] [overflow-wrap:anywhere]">
               {quote.property}
             </dd>
           </div>
 
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1 min-w-0">
             <dt className="text-xs font-medium text-[#525651]">Prospect</dt>
-            <dd className="text-[15px] font-medium text-[#1C1E1C]">
+            <dd className="text-[15px] font-medium text-[#1C1E1C] [overflow-wrap:anywhere]">
               {quote.guestName}
             </dd>
           </div>
 
           {quote.guestEmail && (
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col gap-1 min-w-0">
               <dt className="text-xs font-medium text-[#525651]">Email</dt>
               <dd className="text-[15px] font-medium text-[#1C1E1C] break-all">
                 {quote.guestEmail}
@@ -578,8 +578,8 @@ export function QuoteResultCard({
             <div className="flex flex-col gap-4">
               <dl className="divide-y divide-[#ECEAE4] rounded-xl border border-[#E7E4DC] bg-[#FAF9F6]/65 px-4 sm:px-5">
                 <div className="flex items-baseline justify-between gap-4 py-3.5">
-                  <dt className="text-sm text-[#525651]">Monthly Rate</dt>
-                  <dd className="text-sm font-medium text-[#1C1E1C] tabular-nums">
+                  <dt className="text-sm text-[#525651] min-w-0">Monthly Rate</dt>
+                  <dd className="text-sm font-medium text-[#1C1E1C] tabular-nums shrink-0">
                     {quote.monthlyRate !== null
                       ? formatUsd(quote.monthlyRate)
                       : '—'}
@@ -587,8 +587,8 @@ export function QuoteResultCard({
                 </div>
 
                 <div className="flex items-baseline justify-between gap-4 py-3.5">
-                  <dt className="text-sm text-[#525651]">Cleaning Fee</dt>
-                  <dd className="text-sm font-medium text-[#1C1E1C] tabular-nums">
+                  <dt className="text-sm text-[#525651] min-w-0">Cleaning Fee</dt>
+                  <dd className="text-sm font-medium text-[#1C1E1C] tabular-nums shrink-0">
                     {quote.cleaningFee !== null
                       ? formatUsd(quote.cleaningFee)
                       : '—'}
@@ -596,38 +596,38 @@ export function QuoteResultCard({
                 </div>
 
                 <div className="flex items-baseline justify-between gap-4 py-3.5">
-                  <dt className="text-sm text-[#525651]">Refundable Deposit</dt>
-                  <dd className="text-sm font-medium text-[#1C1E1C] tabular-nums">
+                  <dt className="text-sm text-[#525651] min-w-0">Refundable Deposit</dt>
+                  <dd className="text-sm font-medium text-[#1C1E1C] tabular-nums shrink-0">
                     {quote.deposit !== null ? formatUsd(quote.deposit) : '—'}
                   </dd>
                 </div>
 
                 {quote.discountInfo && (
-                  <div className="flex items-baseline justify-between gap-4 py-3.5">
-                    <dt className="text-sm font-medium text-[#1E4D3B]">
+                  <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4 py-3.5">
+                    <dt className="text-sm font-medium text-[#1E4D3B] shrink-0">
                       Discounts
                     </dt>
-                    <dd className="text-sm font-medium text-[#1E4D3B] text-right">
+                    <dd className="text-sm font-medium text-[#1E4D3B] sm:text-right [overflow-wrap:anywhere]">
                       {quote.discountInfo}
                     </dd>
                   </div>
                 )}
 
                 {quote.exceptionReason && (
-                  <div className="flex items-baseline justify-between gap-4 py-3.5">
-                    <dt className="text-sm text-[#525651]">Exception</dt>
-                    <dd className="text-sm font-medium text-[#1C1E1C] text-right">
+                  <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4 py-3.5">
+                    <dt className="text-sm text-[#525651] shrink-0">Exception</dt>
+                    <dd className="text-sm font-medium text-[#1C1E1C] sm:text-right [overflow-wrap:anywhere]">
                       {quote.exceptionReason}
                     </dd>
                   </div>
                 )}
               </dl>
 
-              <dl className="flex items-baseline justify-between gap-4 rounded-xl border border-[#CFE2D8] bg-[#F4F8F5] px-5 py-4">
-                <dt className="font-display text-base font-semibold text-[#1C1E1C]">
+              <dl className="flex items-baseline justify-between gap-4 rounded-xl border border-[#CFE2D8] bg-[#F4F8F5] px-4 sm:px-5 py-4">
+                <dt className="font-display text-base font-semibold text-[#1C1E1C] min-w-0">
                   Estimated Total
                 </dt>
-                <dd className="font-display text-2xl font-semibold text-[#1E4D3B] tabular-nums">
+                <dd className="font-display text-xl sm:text-2xl font-semibold text-[#1E4D3B] tabular-nums shrink-0">
                   {quote.estimatedTotal !== null
                     ? formatUsd(quote.estimatedTotal)
                     : '—'}
@@ -643,7 +643,7 @@ export function QuoteResultCard({
                     <button
                       type="button"
                       onClick={() => void handleCopySummary()}
-                      className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#DCD9D0] bg-white px-3 py-1.5 text-xs font-medium text-[#1C1E1C] transition-colors hover:bg-[#F5F4F0] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] cursor-pointer"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#DCD9D0] bg-white px-3.5 py-2 text-xs font-medium text-[#1C1E1C] transition-colors hover:bg-[#F5F4F0] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] cursor-pointer"
                     >
                       {copied ? (
                         <>
@@ -658,7 +658,7 @@ export function QuoteResultCard({
                       )}
                     </button>
                   </div>
-                  <pre className="overflow-x-auto whitespace-pre-wrap font-sans text-xs text-[#1C1E1C] leading-relaxed">
+                  <pre className="max-w-full overflow-x-auto whitespace-pre-wrap break-words font-sans text-xs text-[#1C1E1C] leading-relaxed">
                     {formattedSummaryText}
                   </pre>
                 </div>

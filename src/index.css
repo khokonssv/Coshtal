@@ -16,7 +16,22 @@
   --shadow-card-hover: 0 4px 12px rgba(28, 30, 28, 0.05), 0 16px 36px rgba(28, 30, 28, 0.07);
 }
 
+:root {
+  --mobile-bottom-bar-offset: 0px;
+}
+
+@media (max-width: 1023px) {
+  body.has-mobile-sticky-bar {
+    --mobile-bottom-bar-offset: 80px;
+  }
+}
+
 @layer base {
+  html,
+  body {
+    overflow-x: clip;
+  }
+
   html {
     font-family: var(--font-sans);
     font-size: 16px;
@@ -35,9 +50,35 @@
     font-family: var(--font-display);
   }
 
+  button,
+  a,
+  input,
+  select,
+  textarea,
+  [role="button"] {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  input,
+  select,
+  textarea {
+    scroll-margin-top: 96px;
+    scroll-margin-bottom: 120px;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
     }
   }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }

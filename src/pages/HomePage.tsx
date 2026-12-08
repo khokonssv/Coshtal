@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -54,8 +54,20 @@ const VALUE_PILLARS = [
 
 export function HomePage() {
   const [heroImageFailed, setHeroImageFailed] = useState(false);
+  const [isDesktopParallax, setIsDesktopParallax] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 768 : true
+  );
   const prefersReducedMotion = Boolean(useReducedMotion());
   const heroImageRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const updateParallaxFlag = () => {
+      setIsDesktopParallax(window.innerWidth >= 768);
+    };
+    updateParallaxFlag();
+    window.addEventListener('resize', updateParallaxFlag, { passive: true });
+    return () => window.removeEventListener('resize', updateParallaxFlag);
+  }, []);
 
   const { scrollYProgress } = useScroll({
     target: heroImageRef,
@@ -81,16 +93,20 @@ export function HomePage() {
 
   return (
     <div>
-      <section className="mx-auto max-w-[1280px] px-4 pt-3 pb-14 sm:px-6 md:pt-0 md:-mt-[74px] sm:pb-18">
+      <section className="mx-auto max-w-[1280px] px-4 pt-3 pb-10 sm:px-6 sm:pt-4 md:pt-0 md:-mt-[74px] sm:pb-18">
         <div
           ref={heroImageRef}
-          className="relative min-h-[520px] sm:min-h-[580px] lg:min-h-[650px] overflow-hidden rounded-[26px] bg-[#EFECE5] shadow-[var(--shadow-card)] flex items-center"
+          className="relative flex min-h-[440px] sm:min-h-[580px] lg:min-h-[650px] items-center overflow-hidden rounded-[22px] sm:rounded-[26px] bg-[#EFECE5] shadow-[var(--shadow-card)]"
         >
           {/* Full-bleed architectural hero photography */}
           {!heroImageFailed ? (
             <motion.div
-              style={prefersReducedMotion ? undefined : { y: heroParallaxY }}
-              className="absolute -inset-y-6 inset-x-0"
+              style={
+                prefersReducedMotion || !isDesktopParallax
+                  ? undefined
+                  : { y: heroParallaxY }
+              }
+              className="absolute inset-0 md:-inset-y-6 md:inset-x-0"
             >
               <motion.img
                 src="/src/assets/images/hero_coastal_residence_1796575783254.jpg"
@@ -115,7 +131,7 @@ export function HomePage() {
                     : DURATIONS.heroReveal,
                   ease: EASE_SMOOTH,
                 }}
-                className="h-full w-full object-cover object-center will-change-transform brightness-[1.03] contrast-[0.96] saturate-[0.88] sepia-[0.07]"
+                className="h-full w-full object-cover object-[62%_center] md:object-center will-change-transform brightness-[1.03] contrast-[0.96] saturate-[0.88] sepia-[0.07]"
               />
             </motion.div>
           ) : (
@@ -127,14 +143,14 @@ export function HomePage() {
             </div>
           )}
 
-          {/* Cohesive warm canvas tint + balanced horizontal & top-notch scrims */}
+          {/* Cohesive warm canvas tint + balanced horizontal & mobile scrims */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-[#FAF9F6]/22"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#FAF9F6]/86 via-[#FAF9F6]/58 via-48% to-[#FAF9F6]/32"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#FAF9F6]/90 via-[#FAF9F6]/72 to-[#FAF9F6]/52 md:bg-gradient-to-r md:from-[#FAF9F6]/86 md:via-[#FAF9F6]/58 md:via-48% md:to-[#FAF9F6]/32"
           />
           <div
             aria-hidden="true"
@@ -146,9 +162,9 @@ export function HomePage() {
             variants={stagger(DURATIONS.heroStagger, 0.06)}
             initial="hidden"
             animate="visible"
-            className="relative z-10 w-full px-7 py-14 sm:px-12 md:pt-28 md:pb-16 lg:px-16"
+            className="relative z-10 w-full px-5 py-9 sm:px-12 md:pt-28 md:pb-16 lg:px-16"
           >
-            <div className="flex max-w-[540px] flex-col gap-5 sm:gap-6">
+            <div className="flex max-w-[540px] flex-col gap-4 sm:gap-6">
               <motion.div
                 variants={heroStaggerItem}
                 className="flex items-center gap-4"
@@ -178,7 +194,7 @@ export function HomePage() {
                       },
                     },
                   }}
-                  className="font-display text-[clamp(2.25rem,4.3vw,3.55rem)] font-semibold leading-[1.08] tracking-tight [text-wrap:balance]"
+                  className="font-display text-[clamp(1.85rem,5.8vw,2.35rem)] md:text-[clamp(2.25rem,4.3vw,3.55rem)] font-semibold leading-[1.08] tracking-tight [text-wrap:balance]"
                 >
                   <span className="text-[#1C1E1C]">
                     Turnkey furnished residences{' '}
@@ -200,10 +216,10 @@ export function HomePage() {
 
               <motion.div
                 variants={heroStaggerItem}
-                className="pt-2 flex flex-wrap items-center gap-4"
+                className="pt-2 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-4"
               >
                 <motion.div
-                  className="inline-flex"
+                  className="w-full sm:w-auto sm:inline-flex"
                   variants={ctaMotionVariants}
                   initial="rest"
                   whileHover="hover"
@@ -212,7 +228,7 @@ export function HomePage() {
                 >
                   <Link
                     to="/listings"
-                    className="inline-flex min-h-[50px] items-center justify-center gap-3.5 rounded-full bg-[#1E4D3B] pl-6 pr-2 py-1.5 text-sm font-medium text-white shadow-sm transition-colors duration-150 hover:bg-[#163B2D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F6] whitespace-nowrap shrink-0"
+                    className="inline-flex w-full sm:w-auto min-h-[50px] items-center justify-between sm:justify-center gap-3.5 rounded-full bg-[#1E4D3B] pl-6 pr-2 py-1.5 text-sm font-medium text-white shadow-sm transition-colors duration-150 hover:bg-[#163B2D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F6] whitespace-nowrap shrink-0"
                   >
                     <span>Explore Residences</span>
                     <motion.span
@@ -234,7 +250,7 @@ export function HomePage() {
           initial="hidden"
           whileInView="visible"
           viewport={VIEWPORT_ONCE}
-          className="mx-auto mt-12 grid max-w-[1160px] grid-cols-1 gap-6 border-t border-[#E7E4DC] px-1 pt-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-[#E7E4DC] sm:px-2"
+          className="mx-auto mt-9 sm:mt-12 grid max-w-[1160px] grid-cols-1 gap-5 sm:gap-6 border-t border-[#E7E4DC] px-1 pt-8 sm:pt-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-[#E7E4DC] sm:px-2"
         >
           {VALUE_PILLARS.map((pillar, index) => {
             const Icon = pillar.icon;
@@ -273,19 +289,19 @@ export function HomePage() {
         aria-labelledby="quoting-title"
         className="border-t border-[#E7E4DC] bg-[#FAF9F6]"
       >
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-12 px-5 py-18 sm:gap-16 sm:px-6 sm:py-24 lg:py-[104px]">
-          <Reveal className="flex flex-wrap items-end justify-between gap-8">
-            <div className="flex max-w-[640px] flex-1 basis-[420px] flex-col gap-5">
+        <div className="mx-auto flex max-w-[1200px] flex-col gap-9 px-4 py-12 sm:gap-16 sm:px-6 sm:py-24 lg:py-[104px]">
+          <Reveal className="flex flex-wrap items-end justify-between gap-5 sm:gap-8">
+            <div className="flex max-w-[640px] min-w-0 flex-1 basis-full sm:basis-[420px] flex-col gap-4 sm:gap-5">
               <span className="text-[13px] font-semibold uppercase tracking-[0.12em] text-[#1F4D3F]">
                 Quoting
               </span>
               <h2
                 id="quoting-title"
-                className="font-display text-[clamp(2.25rem,5vw,3.25rem)] font-semibold leading-[1.08] tracking-[-0.025em] text-[#14201C]"
+                className="font-display text-[clamp(1.65rem,5.5vw,2.25rem)] sm:text-[clamp(2.25rem,5vw,3.25rem)] font-semibold leading-[1.08] tracking-[-0.025em] text-[#14201C]"
               >
                 How Cohostal quoting works
               </h2>
-              <p className="text-lg sm:text-[19px] leading-[1.6] text-[#4F5C57]">
+              <p className="text-base sm:text-[19px] leading-[1.6] text-[#4F5C57]">
                 Transparent monthly pricing, calculated by our quoting workflow
                 for every guest inquiry. Three steps from browsing to a quote
                 you can read line by line.
@@ -294,7 +310,7 @@ export function HomePage() {
 
             <Link
               to="/how-it-works"
-              className="group/link inline-flex min-h-[44px] items-center gap-2.5 rounded-full border border-[#CFD8D3] bg-white px-[22px] py-3.5 text-base font-medium text-[#14201C] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#1F4D3F] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1F4D3F] whitespace-nowrap shrink-0"
+              className="group/link inline-flex w-full sm:w-auto min-h-[44px] items-center justify-center gap-2.5 rounded-full border border-[#CFD8D3] bg-white px-[22px] py-3.5 text-base font-medium text-[#14201C] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#1F4D3F] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1F4D3F] whitespace-nowrap shrink-0"
             >
               <span>Read full stay guide</span>
               <ArrowRight
@@ -309,7 +325,7 @@ export function HomePage() {
             initial="hidden"
             whileInView="visible"
             viewport={VIEWPORT_ONCE}
-            className="group/steps flex flex-wrap items-stretch gap-x-14 gap-y-10 px-[14px]"
+            className="group/steps flex flex-wrap items-stretch gap-x-14 gap-y-8 px-0 sm:gap-y-10 sm:px-[14px]"
           >
             {[
               {
@@ -337,11 +353,11 @@ export function HomePage() {
                   distance: 32,
                   duration: 0.75,
                 })}
-                className="group/step flex min-w-0 flex-1 basis-[320px] flex-col"
+                className="group/step flex min-w-0 flex-1 basis-full sm:basis-[300px] lg:basis-[320px] flex-col"
               >
                 <div className="flex flex-1 flex-col will-change-transform transition-[transform,filter,opacity] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/steps:opacity-70 group-hover/step:!opacity-100 group-hover/step:[transform:translateY(-8px)] group-focus-within/step:!opacity-100 group-focus-within/step:[transform:translateY(-8px)] group-hover/step:drop-shadow-[0_20px_24px_rgba(20,32,28,0.14)] group-focus-within/step:drop-shadow-[0_20px_24px_rgba(20,32,28,0.14)] motion-reduce:transition-none motion-reduce:group-hover/step:[transform:none] motion-reduce:group-hover/steps:opacity-100">
                   {/* House roof: pitched gable with the step number inside */}
-                  <div className="relative z-[1] -mx-[14px] -mb-px h-[76px]">
+                  <div className="relative z-[1] mx-0 sm:-mx-[14px] -mb-px h-[68px] sm:h-[76px]">
                     <svg
                       viewBox="0 0 100 100"
                       preserveAspectRatio="none"
@@ -354,7 +370,7 @@ export function HomePage() {
                       />
                     </svg>
                     <div
-                      className={`absolute bottom-[10px] left-1/2 flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-[#1F4D3F] font-display text-[15px] font-semibold tabular-nums [transform:translateX(-50%)_scale(1)] transition-[background-color,color,transform] duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/step:[transform:translateX(-50%)_scale(1.1)] motion-reduce:transition-none motion-reduce:group-hover/step:[transform:translateX(-50%)_scale(1)] ${
+                      className={`absolute bottom-[8px] sm:bottom-[10px] left-1/2 flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-[#1F4D3F] font-display text-[15px] font-semibold tabular-nums [transform:translateX(-50%)_scale(1)] transition-[background-color,color,transform] duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/step:[transform:translateX(-50%)_scale(1.1)] motion-reduce:transition-none motion-reduce:group-hover/step:[transform:translateX(-50%)_scale(1)] ${
                         step.done
                           ? 'bg-[#1F4D3F] text-white'
                           : 'bg-white text-[#1F4D3F] group-hover/step:bg-[#1F4D3F] group-hover/step:text-white'
@@ -365,8 +381,8 @@ export function HomePage() {
                   </div>
 
                   {/* House walls */}
-                  <div className="flex flex-1 flex-col gap-3 rounded-b-[24px] border border-t-0 border-[#E4E1D6] bg-white px-8 pt-9 pb-11 transition-colors duration-[320ms] ease-out group-hover/step:border-[#1F4D3F] motion-reduce:transition-none">
-                    <h3 className="font-display text-2xl font-semibold tracking-[-0.015em] text-[#14201C] transition-colors duration-[320ms] ease-out group-hover/step:text-[#1F4D3F] motion-reduce:transition-none">
+                  <div className="flex flex-1 flex-col gap-3 rounded-b-[24px] border border-t-0 border-[#E4E1D6] bg-white px-5 pt-7 pb-8 sm:px-8 sm:pt-9 sm:pb-11 transition-colors duration-[320ms] ease-out group-hover/step:border-[#1F4D3F] motion-reduce:transition-none">
+                    <h3 className="font-display text-xl sm:text-2xl font-semibold tracking-[-0.015em] text-[#14201C] transition-colors duration-[320ms] ease-out group-hover/step:text-[#1F4D3F] motion-reduce:transition-none">
                       {step.title}
                     </h3>
                     <p className="text-base leading-[1.65] text-[#4F5C57]">

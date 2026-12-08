@@ -70,14 +70,14 @@ export function ListingsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-[1160px] px-5 pt-12 pb-16 sm:px-8 sm:pt-16 sm:pb-24">
+    <div className="mx-auto max-w-[1160px] px-4 pt-8 pb-14 sm:px-8 sm:pt-16 sm:pb-24">
       <Reveal immediate distance={18} duration={0.5}>
         <div className="flex flex-col justify-between gap-6 border-b border-[#E7E4DC] pb-8 md:flex-row md:items-end">
           <div className="max-w-2xl">
             <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#1E4D3B]">
               Portfolio Directory
             </p>
-            <h1 className="mt-2.5 font-display text-3xl font-semibold tracking-tight text-[#1C1E1C] sm:text-4xl [text-wrap:balance]">
+            <h1 className="mt-2.5 font-display text-[1.875rem] font-semibold tracking-tight text-[#1C1E1C] sm:text-4xl [text-wrap:balance]">
               Furnished Residences
             </h1>
             <p className="mt-3 text-base text-[#525651] leading-relaxed">
@@ -87,14 +87,14 @@ export function ListingsPage() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4 shrink-0">
+          <div className="flex w-full sm:w-auto flex-col items-start sm:flex-row sm:flex-wrap sm:items-center gap-3 sm:gap-4 shrink-0">
             <span className="text-sm font-medium text-[#525651] tabular-nums whitespace-nowrap">
               Showing {filteredProperties.length} of {PROPERTY_LISTINGS.length}{' '}
               residences
             </span>
             <Link
               to="/quote"
-              className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#1E4D3B] px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#163B2D] active:scale-[0.985] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F6] whitespace-nowrap shrink-0"
+              className="inline-flex w-full sm:w-auto min-h-[44px] items-center justify-center rounded-xl bg-[#1E4D3B] px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#163B2D] active:scale-[0.985] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F6] whitespace-nowrap shrink-0"
             >
               Request Quote
             </Link>
@@ -103,30 +103,36 @@ export function ListingsPage() {
       </Reveal>
 
       <Reveal immediate delay={0.08} distance={16} duration={0.5}>
-        <div className="mt-8 flex flex-col gap-3.5 rounded-2xl border border-[#E7E4DC] bg-white p-3.5 shadow-[var(--shadow-card)] sm:p-4 lg:flex-row lg:items-center lg:justify-between">
-          <div
-            role="group"
-            aria-label="Filter by bedrooms"
-            className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-[#ECEAE4] bg-[#FAF9F6] p-1"
-          >
-            {BEDROOM_FILTERS.map((option) => {
-              const active = bedroomFilter === option;
-              return (
-                <button
-                  key={option}
-                  type="button"
-                  onClick={() => setBedroomFilter(option)}
-                  aria-pressed={active}
-                  className={`min-h-[40px] rounded-lg px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] ${
-                    active
-                      ? 'bg-[#1E4D3B] text-white shadow-xs'
-                      : 'text-[#525651] hover:bg-white hover:text-[#1C1E1C]'
-                  }`}
-                >
-                  {option}
-                </button>
-              );
-            })}
+        <div className="mt-6 sm:mt-8 flex flex-col gap-3.5 rounded-2xl border border-[#E7E4DC] bg-white p-3.5 shadow-[var(--shadow-card)] sm:p-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="relative min-w-0">
+            <div
+              role="group"
+              aria-label="Filter by bedrooms"
+              className="flex flex-nowrap overflow-x-auto no-scrollbar snap-x snap-mandatory items-center gap-1 rounded-xl border border-[#ECEAE4] bg-[#FAF9F6] p-1 pr-6 sm:pr-1 sm:inline-flex sm:flex-wrap sm:overflow-visible"
+            >
+              {BEDROOM_FILTERS.map((option) => {
+                const active = bedroomFilter === option;
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    onClick={() => setBedroomFilter(option)}
+                    aria-pressed={active}
+                    className={`min-h-[44px] min-w-[44px] snap-start rounded-lg px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] ${
+                      active
+                        ? 'bg-[#1E4D3B] text-white shadow-xs'
+                        : 'text-[#525651] hover:bg-white hover:text-[#1C1E1C]'
+                    }`}
+                  >
+                    {option}
+                  </button>
+                );
+              })}
+            </div>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-px right-px w-6 rounded-r-xl bg-gradient-to-l from-[#FAF9F6] to-transparent sm:hidden"
+            />
           </div>
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -141,7 +147,7 @@ export function ListingsPage() {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search neighborhood or home..."
                 aria-label="Search residences"
-                className="min-h-[44px] w-full rounded-xl border border-[#DCD9D0] bg-[#FAF9F6] pl-10 pr-4 text-sm text-[#1C1E1C] placeholder:text-[#6B706B] transition-colors focus:border-[#1E4D3B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1E4D3B]/15 sm:w-64"
+                className="min-h-[44px] w-full rounded-xl border border-[#DCD9D0] bg-[#FAF9F6] pl-10 pr-4 text-base sm:text-sm text-[#1C1E1C] placeholder:text-[#6B706B] transition-colors focus:border-[#1E4D3B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1E4D3B]/15 sm:w-64"
               />
             </div>
 
@@ -153,7 +159,7 @@ export function ListingsPage() {
                   e.target.value as 'All' | NeighborhoodName
                 )
               }
-              className="min-h-[44px] rounded-xl border border-[#DCD9D0] bg-[#FAF9F6] px-3.5 text-sm text-[#1C1E1C] transition-colors focus:border-[#1E4D3B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1E4D3B]/15"
+              className="min-h-[44px] w-full sm:w-auto rounded-xl border border-[#DCD9D0] bg-[#FAF9F6] px-3.5 text-base sm:text-sm text-[#1C1E1C] transition-colors focus:border-[#1E4D3B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1E4D3B]/15"
             >
               {NEIGHBORHOOD_FILTERS.map((neighborhood) => (
                 <option key={neighborhood} value={neighborhood}>
@@ -166,7 +172,7 @@ export function ListingsPage() {
               <button
                 type="button"
                 onClick={clearFilters}
-                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#DCD9D0] bg-white px-4 text-xs font-medium text-[#525651] transition-colors hover:border-[#BEB9AE] hover:bg-[#FAF9F6] hover:text-[#1C1E1C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-1.5 rounded-xl border border-[#DCD9D0] bg-white px-4 text-xs font-medium text-[#525651] transition-colors hover:border-[#BEB9AE] hover:bg-[#FAF9F6] hover:text-[#1C1E1C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Clear</span>

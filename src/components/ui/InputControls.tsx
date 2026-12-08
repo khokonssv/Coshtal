@@ -6,7 +6,7 @@ import type {
 import { ChevronDown } from 'lucide-react';
 
 const BASE_CONTROL_CLASSES =
-  'w-full rounded-xl bg-white px-4 py-3 text-[15px] text-[#1C1E1C] placeholder:text-[#6B706B] border transition-colors duration-150 focus:outline-none focus:ring-2 disabled:bg-[#F5F4F0] disabled:text-[#525651] disabled:cursor-not-allowed min-h-[46px]';
+  'w-full rounded-xl bg-white px-4 py-3 text-base sm:text-[15px] text-[#1C1E1C] placeholder:text-[#6B706B] border transition-colors duration-150 focus:outline-none focus:ring-2 disabled:bg-[#F5F4F0] disabled:text-[#525651] disabled:cursor-not-allowed min-h-[48px] sm:min-h-[46px]';
 
 function getBorderClasses(hasError: boolean): string {
   return hasError
@@ -44,7 +44,7 @@ export function DateInput({
     <input
       type="date"
       {...props}
-      className={`${BASE_CONTROL_CLASSES} ${getBorderClasses(hasError)} tabular-nums ${className}`}
+      className={`${BASE_CONTROL_CLASSES} ${getBorderClasses(hasError)} appearance-none tabular-nums [&::-webkit-date-and-time-value]:text-left ${className}`}
     />
   );
 }

@@ -69,7 +69,7 @@ function AppShell() {
   return (
     <div
       id="top"
-      className="flex min-h-screen flex-col bg-[#FAF9F6] text-[#1C1E1C]"
+      className="flex min-h-screen min-h-dvh flex-col bg-[#FAF9F6] text-[#1C1E1C]"
     >
       <a
         href="#main-content"

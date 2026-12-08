@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -33,6 +33,8 @@ interface PropertyDetailsPageProps {
   slug: string;
 }
 
+const GALLERY_SWIPE_THRESHOLD_PX = 40;
+
 export function PropertyDetailsPage({ slug }: PropertyDetailsPageProps) {
   const { navigate } = useRouter();
   const prefersReducedMotion = Boolean(useReducedMotion());
@@ -41,11 +43,23 @@ export function PropertyDetailsPage({ slug }: PropertyDetailsPageProps) {
   const [failedGallerySrcs, setFailedGallerySrcs] = useState<
     Record<string, boolean>
   >({});
+  const galleryTouchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     setSelectedMediaIndex(0);
     setFailedGallerySrcs({});
   }, [slug]);
+
+  useEffect(() => {
+    if (!property) {
+      document.body.classList.remove('has-mobile-sticky-bar');
+      return;
+    }
+    document.body.classList.add('has-mobile-sticky-bar');
+    return () => {
+      document.body.classList.remove('has-mobile-sticky-bar');
+    };
+  }, [property]);
 
   const relatedProperties = useMemo(() => {
     if (!property) return [];
@@ -177,22 +191,47 @@ export function PropertyDetailsPage({ slug }: PropertyDetailsPageProps) {
     navigate(`/quote?property=${encodeURIComponent(propertySlug)}`);
   }
 
+  function handleGalleryTouchStart(event: React.TouchEvent<HTMLDivElement>) {
+    if (event.touches.length !== 1 || mediaSlots.length <= 1) return;
+    const touch = event.touches[0];
+    galleryTouchStartRef.current = { x: touch.clientX, y: touch.clientY };
+  }
+
+  function handleGalleryTouchEnd(event: React.TouchEvent<HTMLDivElement>) {
+    const start = galleryTouchStartRef.current;
+    galleryTouchStartRef.current = null;
+    if (!start || event.changedTouches.length !== 1 || mediaSlots.length <= 1) {
+      return;
+    }
+    const touch = event.changedTouches[0];
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) < GALLERY_SWIPE_THRESHOLD_PX || Math.abs(dx) <= Math.abs(dy)) {
+      return;
+    }
+    setSelectedMediaIndex((prev) =>
+      dx < 0
+        ? (prev + 1) % mediaSlots.length
+        : (prev - 1 + mediaSlots.length) % mediaSlots.length
+    );
+  }
+
   return (
-    <div className="mx-auto max-w-[1160px] px-5 pt-8 pb-28 sm:px-8 sm:pt-12 lg:pb-20">
+    <div className="mx-auto max-w-[1160px] px-4 pt-6 pb-[calc(7rem+env(safe-area-inset-bottom))] sm:px-8 sm:pt-12 lg:pb-20">
       <Reveal immediate distance={12} duration={0.45}>
         <nav
           aria-label="Breadcrumb"
-          className="mb-6 flex items-center gap-2 text-xs text-[#525651]"
+          className="mb-4 sm:mb-6 flex items-center gap-2 text-xs text-[#525651]"
         >
           <Link
             to="/listings"
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg pr-2 font-medium text-[#525651] transition-colors hover:text-[#1C1E1C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B]"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg pr-2 font-medium text-[#525651] transition-colors hover:text-[#1C1E1C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] shrink-0"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Residences</span>
           </Link>
           <ChevronRight
-            className="h-3.5 w-3.5 text-[#7A7E78]"
+            className="h-3.5 w-3.5 text-[#7A7E78] shrink-0"
             aria-hidden="true"
           />
           <span className="truncate font-medium text-[#1C1E1C]">
@@ -202,9 +241,13 @@ export function PropertyDetailsPage({ slug }: PropertyDetailsPageProps) {
       </Reveal>
 
       <Reveal immediate delay={0.05} distance={20} duration={0.55}>
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-12">
           <div className="lg:col-span-9">
-            <div className="overflow-hidden rounded-2xl border border-[#E7E4DC] bg-[#EFECE5] shadow-[var(--shadow-card)] aspect-[16/10]">
+            <div
+              onTouchStart={handleGalleryTouchStart}
+              onTouchEnd={handleGalleryTouchEnd}
+              className="overflow-hidden rounded-2xl border border-[#E7E4DC] bg-[#EFECE5] shadow-[var(--shadow-card)] aspect-[16/10] touch-pan-y"
+            >
               <AnimatePresence mode="wait">
                 <motion.div
                   key={activeSlot.key}
@@ -222,7 +265,7 @@ export function PropertyDetailsPage({ slug }: PropertyDetailsPageProps) {
                     failedGallerySrcs[activeSlot.src]) ? (
                     <ArchitecturalPlanPlate
                       property={property}
-                      className="p-8"
+                      className="p-4 sm:p-8"
                     />
                   ) : (
                     <img
@@ -249,7 +292,7 @@ export function PropertyDetailsPage({ slug }: PropertyDetailsPageProps) {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:col-span-3 lg:grid-cols-1">
+          <div className="flex overflow-x-auto no-scrollbar snap-x snap-mandatory gap-2.5 pb-1 lg:col-span-3 lg:grid lg:grid-cols-1 lg:gap-3 lg:overflow-visible lg:pb-0">
             {mediaSlots.map((slot, index) => {
               const isActive = index === selectedMediaIndex;
               return (
@@ -259,7 +302,7 @@ export function PropertyDetailsPage({ slug }: PropertyDetailsPageProps) {
                   aria-label={slot.label}
                   aria-pressed={isActive}
                   onClick={() => setSelectedMediaIndex(index)}
-                  className={`group relative min-h-[44px] overflow-hidden rounded-xl border text-left transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] ${
+                  className={`group relative w-28 shrink-0 snap-start sm:w-36 lg:w-full min-h-[44px] overflow-hidden rounded-xl border text-left transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] ${
                     isActive
                       ? 'border-[#1E4D3B] ring-2 ring-[#1E4D3B]/20 shadow-xs'
                       : 'border-[#E7E4DC] opacity-85 hover:opacity-100 hover:border-[#BEB9AE]'
@@ -296,10 +339,10 @@ export function PropertyDetailsPage({ slug }: PropertyDetailsPageProps) {
         </div>
       </Reveal>
 
-      <div className="mt-10 grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
-        <div className="flex flex-col gap-10 lg:col-span-8">
+      <div className="mt-8 sm:mt-10 grid grid-cols-1 items-start gap-8 sm:gap-10 lg:grid-cols-12 lg:gap-12">
+        <div className="flex flex-col gap-8 sm:gap-10 lg:col-span-8">
           <Reveal immediate delay={0.1} distance={18} duration={0.55}>
-            <div className="border-b border-[#E7E4DC] pb-8">
+            <div className="border-b border-[#E7E4DC] pb-7 sm:pb-8">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold uppercase tracking-[0.08em] text-[#1E4D3B]">
                 <span>{property.neighborhood}</span>
                 <span aria-hidden="true">·</span>
@@ -308,13 +351,13 @@ export function PropertyDetailsPage({ slug }: PropertyDetailsPageProps) {
                 <span>{property.orientation}</span>
               </div>
 
-              <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight text-[#1C1E1C] sm:text-4xl [text-wrap:balance]">
+              <h1 className="mt-3 font-display text-[clamp(1.75rem,5vw,2.25rem)] sm:text-4xl font-semibold tracking-tight text-[#1C1E1C] [text-wrap:balance]">
                 {property.name}
               </h1>
               <p className="mt-2 text-base font-medium text-[#525651]">
                 {property.subtitle}
               </p>
-              <p className="mt-5 max-w-[65ch] text-base text-[#353835] leading-relaxed">
+              <p className="mt-4 sm:mt-5 max-w-[65ch] text-base text-[#353835] leading-relaxed">
                 {property.description}
               </p>
             </div>
@@ -322,7 +365,7 @@ export function PropertyDetailsPage({ slug }: PropertyDetailsPageProps) {
 
           <Reveal>
             <div>
-              <h2 className="font-display text-xl font-semibold text-[#1C1E1C] mb-5">
+              <h2 className="font-display text-xl font-semibold text-[#1C1E1C] mb-4 sm:mb-5">
                 Residence Specifications
               </h2>
               <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -331,7 +374,7 @@ export function PropertyDetailsPage({ slug }: PropertyDetailsPageProps) {
                   return (
                     <div
                       key={spec.label}
-                      className="rounded-xl border border-[#E7E4DC] bg-white p-4 shadow-[var(--shadow-card)]"
+                      className="rounded-xl border border-[#E7E4DC] bg-white p-3.5 sm:p-4 shadow-[var(--shadow-card)]"
                     >
                       <dt className="flex items-center gap-1.5 text-xs font-medium text-[#525651]">
                         <Icon
@@ -341,7 +384,7 @@ export function PropertyDetailsPage({ slug }: PropertyDetailsPageProps) {
                         <span>{spec.label}</span>
                       </dt>
                       <dd
-                        className={`mt-1.5 text-sm font-semibold text-[#1C1E1C] ${
+                        className={`mt-1.5 text-sm font-semibold text-[#1C1E1C] break-words ${
                           spec.tabular ? 'tabular-nums' : ''
                         }`}
                       >
@@ -355,8 +398,8 @@ export function PropertyDetailsPage({ slug }: PropertyDetailsPageProps) {
           </Reveal>
 
           <Reveal>
-            <div className="grid grid-cols-1 gap-5 border-t border-[#E7E4DC] pt-8 sm:grid-cols-2">
-              <div className="rounded-2xl border border-[#E7E4DC] bg-white p-6 shadow-[var(--shadow-card)]">
+            <div className="grid grid-cols-1 gap-4 sm:gap-5 border-t border-[#E7E4DC] pt-8 sm:grid-cols-2">
+              <div className="rounded-2xl border border-[#E7E4DC] bg-white p-5 sm:p-6 shadow-[var(--shadow-card)]">
                 <div className="mb-3 inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#EFF4F1] text-[#1E4D3B]">
                   <Wifi className="h-4 w-4" aria-hidden="true" />
                 </div>
@@ -367,7 +410,7 @@ export function PropertyDetailsPage({ slug }: PropertyDetailsPageProps) {
                   {property.workspaceNote}
                 </p>
               </div>
-              <div className="rounded-2xl border border-[#E7E4DC] bg-white p-6 shadow-[var(--shadow-card)]">
+              <div className="rounded-2xl border border-[#E7E4DC] bg-white p-5 sm:p-6 shadow-[var(--shadow-card)]">
                 <div className="mb-3 inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#EFF4F1] text-[#1E4D3B]">
                   <MapPin className="h-4 w-4" aria-hidden="true" />
                 </div>
@@ -505,8 +548,8 @@ export function PropertyDetailsPage({ slug }: PropertyDetailsPageProps) {
       </div>
 
       {relatedProperties.length > 0 && (
-        <section className="mt-16 border-t border-[#E7E4DC] pt-14">
-          <Reveal className="mb-8 flex items-end justify-between gap-4">
+        <section className="mt-12 sm:mt-16 border-t border-[#E7E4DC] pt-10 sm:pt-14">
+          <Reveal className="mb-7 sm:mb-8 flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end sm:gap-4">
             <div>
               <h2 className="font-display text-2xl font-semibold tracking-tight text-[#1C1E1C]">
                 Similar Residences
@@ -517,7 +560,7 @@ export function PropertyDetailsPage({ slug }: PropertyDetailsPageProps) {
             </div>
             <Link
               to="/listings"
-              className="inline-flex min-h-[44px] items-center rounded-lg px-2 text-sm font-medium text-[#1E4D3B] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] whitespace-nowrap shrink-0"
+              className="inline-flex min-h-[44px] items-center rounded-lg px-2 -ml-2 sm:ml-0 text-sm font-medium text-[#1E4D3B] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] whitespace-nowrap shrink-0"
             >
               All residences
             </Link>
@@ -528,7 +571,7 @@ export function PropertyDetailsPage({ slug }: PropertyDetailsPageProps) {
             initial="hidden"
             whileInView="visible"
             viewport={VIEWPORT_ONCE}
-            className="grid grid-cols-1 gap-7 md:grid-cols-2"
+            className="grid grid-cols-1 gap-6 sm:gap-7 md:grid-cols-2"
           >
             {relatedProperties.map((item) => (
               <PropertyCard key={item.slug} property={item} />
@@ -538,8 +581,8 @@ export function PropertyDetailsPage({ slug }: PropertyDetailsPageProps) {
       )}
 
       {/* Mobile sticky quote CTA bar */}
-      <div className="lg:hidden fixed inset-x-0 bottom-0 z-20 border-t border-[#E7E4DC] bg-[#FAF9F6]/95 px-4 py-3 backdrop-blur-md shadow-[0_-6px_24px_rgba(28,30,28,0.08)]">
-        <div className="mx-auto flex max-w-[1160px] items-center justify-between gap-3">
+      <div className="lg:hidden fixed inset-x-0 bottom-0 z-20 border-t border-[#E7E4DC] bg-[#FAF9F6]/95 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] backdrop-blur-md shadow-[0_-6px_24px_rgba(28,30,28,0.08)]">
+        <div className="mx-auto flex max-w-[1160px] items-center justify-between gap-2.5 sm:gap-3">
           <div className="min-w-0">
             <p className="truncate font-display text-sm font-semibold text-[#1C1E1C]">
               {property.shortLabel}
@@ -551,10 +594,10 @@ export function PropertyDetailsPage({ slug }: PropertyDetailsPageProps) {
           <button
             type="button"
             onClick={handleRequestQuoteForStay}
-            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#1E4D3B] px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#163B2D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#1E4D3B] px-3.5 min-[390px]:px-4 py-2.5 text-xs min-[390px]:text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#163B2D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] whitespace-nowrap shrink-0 cursor-pointer"
           >
             <span>Request Quote for This Stay</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
           </button>
         </div>
       </div>

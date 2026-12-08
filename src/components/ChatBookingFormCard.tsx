@@ -230,7 +230,7 @@ export function ChatBookingFormCard({ onSubmitted }: ChatBookingFormCardProps) {
               Your rental request has been received!
             </h3>
             {confirmedResult.status && (
-              <p className="mt-0.5 text-[11px] font-medium text-[#1E4D3B]">
+              <p className="mt-0.5 text-xs font-medium text-[#1E4D3B]">
                 Status: {confirmedResult.status}
               </p>
             )}
@@ -238,26 +238,26 @@ export function ChatBookingFormCard({ onSubmitted }: ChatBookingFormCardProps) {
         </div>
 
         {confirmedResult.message && (
-          <p className="mt-2.5 text-xs leading-relaxed text-[#4F473F]">
+          <p className="mt-2.5 text-xs leading-relaxed text-[#4F473F] [overflow-wrap:anywhere]">
             {confirmedResult.message}
           </p>
         )}
 
         <dl className="mt-3 divide-y divide-[#EFECE5] rounded-xl border border-[#E7E4DC] bg-[#FAF9F6] px-3 py-1 text-xs">
           <div className="flex items-center justify-between gap-3 py-2">
-            <dt className="text-[#615850]">Property</dt>
-            <dd className="text-right font-medium text-[#1C1E1C]">
+            <dt className="text-[#615850] shrink-0">Property</dt>
+            <dd className="text-right font-medium text-[#1C1E1C] min-w-0 [overflow-wrap:anywhere]">
               {confirmedResult.property || values.property}
             </dd>
           </div>
           <div className="flex items-center justify-between gap-3 py-2">
-            <dt className="text-[#615850]">Check-in date</dt>
+            <dt className="text-[#615850] shrink-0">Check-in date</dt>
             <dd className="text-right font-medium text-[#1C1E1C] tabular-nums">
               {formatDisplayDate(confirmedResult.checkIn || values.checkIn)}
             </dd>
           </div>
           <div className="flex items-center justify-between gap-3 py-2">
-            <dt className="text-[#615850]">Check-out date</dt>
+            <dt className="text-[#615850] shrink-0">Check-out date</dt>
             <dd className="text-right font-medium text-[#1C1E1C] tabular-nums">
               {formatDisplayDate(confirmedResult.checkOut || values.checkOut)}
             </dd>
@@ -266,7 +266,7 @@ export function ChatBookingFormCard({ onSubmitted }: ChatBookingFormCardProps) {
             confirmedResult.nights !== undefined &&
             confirmedResult.nights !== '' && (
               <div className="flex items-center justify-between gap-3 py-2">
-                <dt className="text-[#615850]">Number of nights</dt>
+                <dt className="text-[#615850] shrink-0">Number of nights</dt>
                 <dd className="text-right font-medium text-[#1C1E1C] tabular-nums">
                   {confirmedResult.nights}
                 </dd>
@@ -274,7 +274,7 @@ export function ChatBookingFormCard({ onSubmitted }: ChatBookingFormCardProps) {
             )}
           {monthlyRate && (
             <div className="flex items-center justify-between gap-3 py-2">
-              <dt className="text-[#615850]">Monthly rate</dt>
+              <dt className="text-[#615850] shrink-0">Monthly rate</dt>
               <dd className="text-right font-medium text-[#1C1E1C] tabular-nums">
                 {monthlyRate}
               </dd>
@@ -282,7 +282,7 @@ export function ChatBookingFormCard({ onSubmitted }: ChatBookingFormCardProps) {
           )}
           {cleaningFee && (
             <div className="flex items-center justify-between gap-3 py-2">
-              <dt className="text-[#615850]">Cleaning fee</dt>
+              <dt className="text-[#615850] shrink-0">Cleaning fee</dt>
               <dd className="text-right font-medium text-[#1C1E1C] tabular-nums">
                 {cleaningFee}
               </dd>
@@ -290,7 +290,7 @@ export function ChatBookingFormCard({ onSubmitted }: ChatBookingFormCardProps) {
           )}
           {deposit && (
             <div className="flex items-center justify-between gap-3 py-2">
-              <dt className="text-[#615850]">Deposit</dt>
+              <dt className="text-[#615850] shrink-0">Deposit</dt>
               <dd className="text-right font-medium text-[#1C1E1C] tabular-nums">
                 {deposit}
               </dd>
@@ -298,7 +298,7 @@ export function ChatBookingFormCard({ onSubmitted }: ChatBookingFormCardProps) {
           )}
           {estimatedTotal && (
             <div className="flex items-center justify-between gap-3 py-2">
-              <dt className="font-semibold text-[#1C1E1C]">
+              <dt className="font-semibold text-[#1C1E1C] shrink-0">
                 Estimated stay total
               </dt>
               <dd className="text-right font-semibold text-[#1E4D3B] tabular-nums">
@@ -309,12 +309,12 @@ export function ChatBookingFormCard({ onSubmitted }: ChatBookingFormCardProps) {
         </dl>
 
         {confirmedResult.availabilityNote && (
-          <p className="mt-2.5 text-[11.5px] leading-relaxed text-[#4F473F]">
+          <p className="mt-2.5 text-xs leading-relaxed text-[#4F473F] [overflow-wrap:anywhere]">
             {confirmedResult.availabilityNote}
           </p>
         )}
 
-        <div className="mt-3 flex items-start gap-2 rounded-xl border border-[#E7E4DC] bg-[#F6F4EE] px-3 py-2 text-[11px] leading-relaxed text-[#524940]">
+        <div className="mt-3 flex items-start gap-2 rounded-xl border border-[#E7E4DC] bg-[#F6F4EE] px-3 py-2 text-xs leading-relaxed text-[#524940]">
           <ShieldAlert
             className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#7A6344]"
             aria-hidden="true"
@@ -371,7 +371,7 @@ export function ChatBookingFormCard({ onSubmitted }: ChatBookingFormCardProps) {
             disabled={isSubmitting}
             required
             aria-invalid={shouldShowError('property')}
-            className={`min-h-[38px] w-full rounded-xl border bg-[#FAF9F6] px-3 py-1.5 text-xs text-[#1C1E1C] transition-colors focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1E4D3B]/15 ${
+            className={`min-h-[46px] sm:min-h-[38px] w-full rounded-xl border bg-[#FAF9F6] px-3 py-2 sm:py-1.5 text-base sm:text-xs text-[#1C1E1C] transition-colors focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1E4D3B]/15 ${
               shouldShowError('property')
                 ? 'border-[#C96B61] focus:border-[#B84A3E]'
                 : 'border-[#DCD9D0] focus:border-[#1E4D3B]'
@@ -385,7 +385,7 @@ export function ChatBookingFormCard({ onSubmitted }: ChatBookingFormCardProps) {
             ))}
           </select>
           {shouldShowError('property') && (
-            <span className="text-[11px] text-[#9B3B31]">{errors.property}</span>
+            <span className="text-xs text-[#9B3B31]">{errors.property}</span>
           )}
         </div>
 
@@ -408,14 +408,14 @@ export function ChatBookingFormCard({ onSubmitted }: ChatBookingFormCardProps) {
               disabled={isSubmitting}
               required
               aria-invalid={shouldShowError('checkIn')}
-              className={`min-h-[38px] w-full rounded-xl border bg-[#FAF9F6] px-2.5 py-1.5 text-xs text-[#1C1E1C] tabular-nums transition-colors focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1E4D3B]/15 ${
+              className={`min-h-[46px] sm:min-h-[38px] w-full appearance-none rounded-xl border bg-[#FAF9F6] px-3 sm:px-2.5 py-2 sm:py-1.5 text-base sm:text-xs text-[#1C1E1C] tabular-nums [&::-webkit-date-and-time-value]:text-left transition-colors focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1E4D3B]/15 ${
                 shouldShowError('checkIn')
                   ? 'border-[#C96B61] focus:border-[#B84A3E]'
                   : 'border-[#DCD9D0] focus:border-[#1E4D3B]'
               }`}
             />
             {shouldShowError('checkIn') && (
-              <span className="text-[11px] text-[#9B3B31]">
+              <span className="text-xs text-[#9B3B31]">
                 {errors.checkIn}
               </span>
             )}
@@ -438,14 +438,14 @@ export function ChatBookingFormCard({ onSubmitted }: ChatBookingFormCardProps) {
               disabled={isSubmitting}
               required
               aria-invalid={shouldShowError('checkOut')}
-              className={`min-h-[38px] w-full rounded-xl border bg-[#FAF9F6] px-2.5 py-1.5 text-xs text-[#1C1E1C] tabular-nums transition-colors focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1E4D3B]/15 ${
+              className={`min-h-[46px] sm:min-h-[38px] w-full appearance-none rounded-xl border bg-[#FAF9F6] px-3 sm:px-2.5 py-2 sm:py-1.5 text-base sm:text-xs text-[#1C1E1C] tabular-nums [&::-webkit-date-and-time-value]:text-left transition-colors focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1E4D3B]/15 ${
                 shouldShowError('checkOut')
                   ? 'border-[#C96B61] focus:border-[#B84A3E]'
                   : 'border-[#DCD9D0] focus:border-[#1E4D3B]'
               }`}
             />
             {shouldShowError('checkOut') && (
-              <span className="text-[11px] text-[#9B3B31]">
+              <span className="text-xs text-[#9B3B31]">
                 {errors.checkOut}
               </span>
             )}
@@ -471,14 +471,14 @@ export function ChatBookingFormCard({ onSubmitted }: ChatBookingFormCardProps) {
             autoComplete="name"
             required
             aria-invalid={shouldShowError('prospectName')}
-            className={`min-h-[38px] w-full rounded-xl border bg-[#FAF9F6] px-3 py-1.5 text-xs text-[#1C1E1C] placeholder:text-[#8B8278] transition-colors focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1E4D3B]/15 ${
+            className={`min-h-[46px] sm:min-h-[38px] w-full rounded-xl border bg-[#FAF9F6] px-3 py-2 sm:py-1.5 text-base sm:text-xs text-[#1C1E1C] placeholder:text-[#8B8278] transition-colors focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1E4D3B]/15 ${
               shouldShowError('prospectName')
                 ? 'border-[#C96B61] focus:border-[#B84A3E]'
                 : 'border-[#DCD9D0] focus:border-[#1E4D3B]'
             }`}
           />
           {shouldShowError('prospectName') && (
-            <span className="text-[11px] text-[#9B3B31]">
+            <span className="text-xs text-[#9B3B31]">
               {errors.prospectName}
             </span>
           )}
@@ -495,6 +495,7 @@ export function ChatBookingFormCard({ onSubmitted }: ChatBookingFormCardProps) {
           <input
             id={`${formUid}-email`}
             type="email"
+            inputMode="email"
             value={values.prospectEmail}
             onChange={(e) => updateField('prospectEmail', e.target.value)}
             onBlur={() => markTouched('prospectEmail')}
@@ -503,14 +504,14 @@ export function ChatBookingFormCard({ onSubmitted }: ChatBookingFormCardProps) {
             autoComplete="email"
             required
             aria-invalid={shouldShowError('prospectEmail')}
-            className={`min-h-[38px] w-full rounded-xl border bg-[#FAF9F6] px-3 py-1.5 text-xs text-[#1C1E1C] placeholder:text-[#8B8278] transition-colors focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1E4D3B]/15 ${
+            className={`min-h-[46px] sm:min-h-[38px] w-full rounded-xl border bg-[#FAF9F6] px-3 py-2 sm:py-1.5 text-base sm:text-xs text-[#1C1E1C] placeholder:text-[#8B8278] transition-colors focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1E4D3B]/15 ${
               shouldShowError('prospectEmail')
                 ? 'border-[#C96B61] focus:border-[#B84A3E]'
                 : 'border-[#DCD9D0] focus:border-[#1E4D3B]'
             }`}
           />
           {shouldShowError('prospectEmail') && (
-            <span className="text-[11px] text-[#9B3B31]">
+            <span className="text-xs text-[#9B3B31]">
               {errors.prospectEmail}
             </span>
           )}
@@ -532,7 +533,7 @@ export function ChatBookingFormCard({ onSubmitted }: ChatBookingFormCardProps) {
             disabled={isSubmitting}
             required
             aria-invalid={shouldShowError('guestType')}
-            className={`min-h-[38px] w-full rounded-xl border bg-[#FAF9F6] px-3 py-1.5 text-xs text-[#1C1E1C] transition-colors focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1E4D3B]/15 ${
+            className={`min-h-[46px] sm:min-h-[38px] w-full rounded-xl border bg-[#FAF9F6] px-3 py-2 sm:py-1.5 text-base sm:text-xs text-[#1C1E1C] transition-colors focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1E4D3B]/15 ${
               shouldShowError('guestType')
                 ? 'border-[#C96B61] focus:border-[#B84A3E]'
                 : 'border-[#DCD9D0] focus:border-[#1E4D3B]'
@@ -546,7 +547,7 @@ export function ChatBookingFormCard({ onSubmitted }: ChatBookingFormCardProps) {
             ))}
           </select>
           {shouldShowError('guestType') && (
-            <span className="text-[11px] text-[#9B3B31]">
+            <span className="text-xs text-[#9B3B31]">
               {errors.guestType}
             </span>
           )}
@@ -569,14 +570,14 @@ export function ChatBookingFormCard({ onSubmitted }: ChatBookingFormCardProps) {
             disabled={isSubmitting}
             placeholder="Tell us anything else about your stay..."
             maxLength={2000}
-            className="w-full resize-none rounded-xl border border-[#DCD9D0] bg-[#FAF9F6] px-3 py-2 text-xs text-[#1C1E1C] placeholder:text-[#8B8278] transition-colors focus:border-[#1E4D3B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1E4D3B]/15"
+            className="min-h-[72px] sm:min-h-[56px] w-full resize-none rounded-xl border border-[#DCD9D0] bg-[#FAF9F6] px-3 py-2.5 sm:py-2 text-base sm:text-xs text-[#1C1E1C] placeholder:text-[#8B8278] transition-colors focus:border-[#1E4D3B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1E4D3B]/15"
           />
         </div>
 
         <button
           type="submit"
           disabled={!isFormCompleteAndValid || isSubmitting}
-          className="mt-1 inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full bg-[#1E4D3B] px-4 py-2 text-xs font-medium text-white shadow-xs transition-colors hover:bg-[#163B2D] disabled:cursor-not-allowed disabled:bg-[#C3CDC7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] focus-visible:ring-offset-2 cursor-pointer"
+          className="mt-1 inline-flex min-h-[48px] sm:min-h-[42px] w-full items-center justify-center gap-2 rounded-full bg-[#1E4D3B] px-4 py-2 text-sm sm:text-xs font-medium text-white shadow-xs transition-colors hover:bg-[#163B2D] disabled:cursor-not-allowed disabled:bg-[#C3CDC7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] focus-visible:ring-offset-2 cursor-pointer"
         >
           {isSubmitting ? (
             <>
