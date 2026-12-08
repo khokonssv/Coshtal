@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { useIntro } from '../context/IntroContext';
 import { Link, useRouter } from '../context/RouterContext';
 import { EASE_SMOOTH } from '../lib/motion';
 
@@ -16,6 +17,7 @@ export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const prefersReducedMotion = Boolean(useReducedMotion());
+  const { isIntroPlaying } = useIntro();
   const headerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -75,7 +77,13 @@ export function Header() {
       <div className="h-[69px] shrink-0 md:hidden" aria-hidden="true" />
       <motion.header
         ref={headerRef}
-        initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+        initial={
+          isIntroPlaying
+            ? false
+            : prefersReducedMotion
+              ? { opacity: 0 }
+              : { opacity: 0, y: -8 }
+        }
         animate={{ opacity: 1, y: 0 }}
         transition={{
           duration: prefersReducedMotion ? 0.15 : 0.4,
@@ -101,10 +109,14 @@ export function Header() {
             >
               <Link
                 to="/"
+                data-intro-logo
                 onClick={() => setMobileMenuOpen(false)}
-                className="inline-flex min-h-[44px] items-center gap-2 font-display text-[17px] min-[375px]:text-xl font-semibold tracking-tight text-[#1C1E1C] whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F6] rounded-md px-1 -ml-1"
+                className={`inline-flex min-h-[44px] items-center gap-2 font-display text-[17px] min-[375px]:text-xl font-semibold tracking-tight text-[#1C1E1C] whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F6] rounded-md px-1 -ml-1 ${
+                  isIntroPlaying ? 'opacity-0' : 'opacity-100'
+                }`}
               >
                 <svg
+                  data-intro-logo-mark
                   viewBox="0 0 24 24"
                   fill="none"
                   className="h-5 w-5 text-[#1C1E1C] shrink-0"
@@ -117,7 +129,7 @@ export function Header() {
                     strokeLinejoin="round"
                   />
                 </svg>
-                <span>Cohostal</span>
+                <span data-intro-logo-wordmark>Cohostal</span>
               </Link>
 
               {isNotchedHomeTop && (

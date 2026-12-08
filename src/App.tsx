@@ -70,9 +70,10 @@ function AppShell() {
   const prefersReducedMotion = Boolean(useReducedMotion());
   const [initialPathname] = useState(pathname);
   const { shouldShowIntro, dismissIntro } = useIntroSeen(initialPathname);
+  const [introWasShown] = useState(shouldShowIntro);
   const [isHoldingHero, setIsHoldingHero] = useState(shouldShowIntro);
 
-  const handleRevealStart = useCallback(() => {
+  const handlePageRevealStart = useCallback(() => {
     setIsHoldingHero(false);
   }, []);
 
@@ -82,15 +83,19 @@ function AppShell() {
   }, [dismissIntro]);
 
   const introContextValue = useMemo(
-    () => ({ isHoldingHero }),
-    [isHoldingHero]
+    () => ({
+      isIntroPlaying: shouldShowIntro,
+      isHoldingHero,
+      introWasShown,
+    }),
+    [shouldShowIntro, isHoldingHero, introWasShown]
   );
 
   return (
     <IntroContext.Provider value={introContextValue}>
       {shouldShowIntro && initialPathname === '/' && (
         <IntroSplash
-          onRevealStart={handleRevealStart}
+          onPageRevealStart={handlePageRevealStart}
           onComplete={handleIntroComplete}
         />
       )}

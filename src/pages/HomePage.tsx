@@ -59,7 +59,7 @@ export function HomePage() {
     typeof window !== 'undefined' ? window.innerWidth >= 768 : true
   );
   const prefersReducedMotion = Boolean(useReducedMotion());
-  const { isHoldingHero } = useIntro();
+  const { isHoldingHero, introWasShown } = useIntro();
   const heroImageRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -78,7 +78,7 @@ export function HomePage() {
   const heroParallaxY = useTransform(scrollYProgress, [0, 1], [-14, 18]);
 
   const heroStaggerItem = fadeUp(prefersReducedMotion, {
-    distance: 20,
+    distance: introWasShown ? 16 : 20,
     duration: 0.65,
   });
 
@@ -167,7 +167,7 @@ export function HomePage() {
 
           {/* Left-aligned hero content */}
           <motion.div
-            variants={stagger(DURATIONS.heroStagger, 0.06)}
+            variants={stagger(introWasShown ? 0.09 : DURATIONS.heroStagger, 0.06)}
             initial="hidden"
             animate={isHoldingHero ? 'hidden' : 'visible'}
             className="relative z-10 w-full px-5 py-9 sm:px-12 md:pt-28 md:pb-16 lg:px-16"
@@ -191,7 +191,7 @@ export function HomePage() {
                   variants={{
                     hidden: {
                       opacity: 0,
-                      y: prefersReducedMotion ? 0 : 28,
+                      y: prefersReducedMotion ? 0 : introWasShown ? 16 : 28,
                     },
                     visible: {
                       opacity: 1,

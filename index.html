@@ -18,7 +18,7 @@
     <style>
       html.intro-pending,
       html.intro-pending body {
-        background-color: #1e4d3b !important;
+        background-color: #faf9f6 !important;
         overflow: hidden !important;
       }
     </style>
@@ -28,7 +28,7 @@
           var p = window.location.pathname.replace(/\/+$/, '') || '/';
           if (
             p === '/' &&
-            window.sessionStorage.getItem('cohostal_intro_seen') !== '1'
+            window.sessionStorage.getItem('cohostal_intro_v2_seen') !== '1'
           ) {
             document.documentElement.classList.add('intro-pending');
           }
