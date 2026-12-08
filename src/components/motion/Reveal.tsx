@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
+import { useIntro } from '../../context/IntroContext';
 import { fadeUp, VIEWPORT_ONCE } from '../../lib/motion';
 
 interface RevealProps {
@@ -20,6 +21,7 @@ export function Reveal({
   immediate = false,
 }: RevealProps) {
   const prefersReducedMotion = Boolean(useReducedMotion());
+  const { isHoldingHero } = useIntro();
   const variants = fadeUp(prefersReducedMotion, {
     delay,
     distance,
@@ -32,7 +34,7 @@ export function Reveal({
         className={className}
         variants={variants}
         initial="hidden"
-        animate="visible"
+        animate={isHoldingHero ? 'hidden' : 'visible'}
       >
         {children}
       </motion.div>

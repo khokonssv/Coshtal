@@ -1,7 +1,10 @@
+import { useCallback, useMemo, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ChatWidget } from './components/ChatWidget';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
+import { IntroSplash, useIntroSeen } from './components/IntroSplash';
+import { IntroContext } from './context/IntroContext';
 import { Link, RouterProvider, useRouter } from './context/RouterContext';
 import { PROPERTY_LISTINGS } from './data/properties';
 import { pageTransition } from './lib/motion';
@@ -65,47 +68,74 @@ function PageView({ pathname }: { pathname: string }) {
 function AppShell() {
   const { pathname } = useRouter();
   const prefersReducedMotion = Boolean(useReducedMotion());
+  const [initialPathname] = useState(pathname);
+  const { shouldShowIntro, dismissIntro } = useIntroSeen(initialPathname);
+  const [isHoldingHero, setIsHoldingHero] = useState(shouldShowIntro);
+
+  const handleRevealStart = useCallback(() => {
+    setIsHoldingHero(false);
+  }, []);
+
+  const handleIntroComplete = useCallback(() => {
+    setIsHoldingHero(false);
+    dismissIntro();
+  }, [dismissIntro]);
+
+  const introContextValue = useMemo(
+    () => ({ isHoldingHero }),
+    [isHoldingHero]
+  );
 
   return (
-    <div
-      id="top"
-      className="flex min-h-screen min-h-dvh flex-col bg-[#FAF9F6] text-[#1C1E1C]"
-    >
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-[#1E4D3B] focus:px-4 focus:py-2.5 focus:text-sm focus:font-medium focus:text-white focus:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
-      >
-        Skip to content
-      </a>
+    <IntroContext.Provider value={introContextValue}>
+      {shouldShowIntro && initialPathname === '/' && (
+        <IntroSplash
+          onRevealStart={handleRevealStart}
+          onComplete={handleIntroComplete}
+        />
+      )}
 
-      <Header />
-
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="flex-1 overflow-x-clip focus:outline-none"
+      <div
+        id="top"
+        aria-hidden={shouldShowIntro ? true : undefined}
+        className="flex min-h-screen min-h-dvh flex-col bg-[#FAF9F6] text-[#1C1E1C]"
       >
-        <AnimatePresence
-          mode="wait"
-          onExitComplete={() => {
-            window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-          }}
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-[#1E4D3B] focus:px-4 focus:py-2.5 focus:text-sm focus:font-medium focus:text-white focus:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
         >
-          <motion.div
-            key={pathname}
-            variants={pageTransition(prefersReducedMotion || pathname === '/')}
-            initial="initial"
-            animate="animate"
-            exit="exit"
-          >
-            <PageView pathname={pathname} />
-          </motion.div>
-        </AnimatePresence>
-      </main>
+          Skip to content
+        </a>
 
-      <Footer />
-      <ChatWidget />
-    </div>
+        <Header />
+
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="flex-1 overflow-x-clip focus:outline-none"
+        >
+          <AnimatePresence
+            mode="wait"
+            onExitComplete={() => {
+              window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+            }}
+          >
+            <motion.div
+              key={pathname}
+              variants={pageTransition(prefersReducedMotion || pathname === '/')}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+            >
+              <PageView pathname={pathname} />
+            </motion.div>
+          </AnimatePresence>
+        </main>
+
+        <Footer />
+        <ChatWidget />
+      </div>
+    </IntroContext.Provider>
   );
 }
 

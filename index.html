@@ -15,6 +15,26 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..600;1,9..40,400..600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      html.intro-pending,
+      html.intro-pending body {
+        background-color: #1e4d3b !important;
+        overflow: hidden !important;
+      }
+    </style>
+    <script>
+      (function () {
+        try {
+          var p = window.location.pathname.replace(/\/+$/, '') || '/';
+          if (
+            p === '/' &&
+            window.sessionStorage.getItem('cohostal_intro_seen') !== '1'
+          ) {
+            document.documentElement.classList.add('intro-pending');
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

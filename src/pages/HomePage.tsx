@@ -15,6 +15,7 @@ import {
 } from 'motion/react';
 import { Reveal } from '../components/motion/Reveal';
 import { ResidencesCarousel } from '../components/ResidencesCarousel';
+import { useIntro } from '../context/IntroContext';
 import { Link } from '../context/RouterContext';
 import {
   BUTTON_HOVER_TRANSITION,
@@ -58,6 +59,7 @@ export function HomePage() {
     typeof window !== 'undefined' ? window.innerWidth >= 768 : true
   );
   const prefersReducedMotion = Boolean(useReducedMotion());
+  const { isHoldingHero } = useIntro();
   const heroImageRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -121,10 +123,16 @@ export function HomePage() {
                     ? { opacity: 0 }
                     : { opacity: 0, scale: 1.09 }
                 }
-                animate={{
-                  opacity: 1,
-                  scale: prefersReducedMotion ? 1 : 1.03,
-                }}
+                animate={
+                  isHoldingHero
+                    ? prefersReducedMotion
+                      ? { opacity: 0 }
+                      : { opacity: 0, scale: 1.09 }
+                    : {
+                        opacity: 1,
+                        scale: prefersReducedMotion ? 1 : 1.03,
+                      }
+                }
                 transition={{
                   duration: prefersReducedMotion
                     ? DURATIONS.reduced
@@ -161,7 +169,7 @@ export function HomePage() {
           <motion.div
             variants={stagger(DURATIONS.heroStagger, 0.06)}
             initial="hidden"
-            animate="visible"
+            animate={isHoldingHero ? 'hidden' : 'visible'}
             className="relative z-10 w-full px-5 py-9 sm:px-12 md:pt-28 md:pb-16 lg:px-16"
           >
             <div className="flex max-w-[540px] flex-col gap-4 sm:gap-6">
