@@ -10,6 +10,7 @@ import {
   useScroll,
   useTransform,
 } from 'motion/react';
+import { FaqSection } from '../components/FaqSection';
 import { HighlightsSection } from '../components/HighlightsSection';
 import { Reveal } from '../components/motion/Reveal';
 import { ResidencesCarousel } from '../components/ResidencesCarousel';
@@ -341,6 +342,8 @@ export function HomePage() {
           </motion.div>
         </div>
       </section>
+
+      <FaqSection />
     </div>
   );
 }

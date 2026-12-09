@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { type PointerEvent, useEffect, useRef, useState } from 'react';
 import { motion, useInView, useReducedMotion } from 'motion/react';
 
 const HIGHLIGHTS_EASE = [0.2, 0.7, 0.2, 1] as const;
+const HIGHLIGHTS_HOVER_EASE = [0.22, 1, 0.36, 1] as const;
 
 const TWINKLE_WINDOWS = [
   { x: 7, y: 7.5, w: 2, h: 2, delay: 0 },
@@ -73,7 +74,8 @@ export function HighlightsSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const isInView = useInView(sectionRef, { once: true, amount: 0.15 });
   const prefersReducedMotion = Boolean(useReducedMotion());
-  const [nightsHovered, setNightsHovered] = useState(false);
+  const [hoveredCard, setHoveredCard] = useState<number | null>(null);
+  const nightsHovered = hoveredCard === 1;
 
   const countResidences = useCountUp(
     8,
@@ -99,6 +101,72 @@ export function HighlightsSection() {
         duration: 0.8,
         delay: delaySeconds,
         ease: HIGHLIGHTS_EASE,
+      },
+    };
+  }
+
+  function cardHoverMotion(idx: number) {
+    const isHovered = hoveredCard === idx;
+    const isDimmed = hoveredCard !== null && !isHovered;
+    return {
+      onPointerEnter: (e: PointerEvent<HTMLElement>) => {
+        if (e.pointerType !== 'touch') {
+          setHoveredCard(idx);
+        }
+      },
+      onPointerLeave: () => {
+        setHoveredCard((prev) => (prev === idx ? null : prev));
+      },
+      animate: prefersReducedMotion
+        ? {
+            opacity: isDimmed ? 0.78 : 1,
+            borderColor: isHovered ? '#1F4D3F' : '#E4E1D6',
+          }
+        : {
+            y: isHovered ? -8 : 0,
+            opacity: isDimmed ? 0.78 : 1,
+            borderColor: isHovered ? '#1F4D3F' : '#E4E1D6',
+            boxShadow: isHovered
+              ? '0 22px 40px rgba(20, 32, 28, 0.12)'
+              : '0 0 0 rgba(20, 32, 28, 0)',
+          },
+      transition: {
+        duration: prefersReducedMotion ? 0.15 : 0.44,
+        ease: HIGHLIGHTS_HOVER_EASE,
+      },
+    };
+  }
+
+  function topBarMotion(idx: number) {
+    const isHovered = hoveredCard === idx;
+    return {
+      animate: prefersReducedMotion
+        ? undefined
+        : { scaleX: isHovered ? 1 : 0.2 },
+      transition: {
+        duration: 0.5,
+        ease: HIGHLIGHTS_HOVER_EASE,
+      },
+    };
+  }
+
+  function iconBadgeMotion(idx: number) {
+    const isHovered = hoveredCard === idx;
+    return {
+      animate: prefersReducedMotion
+        ? {
+            backgroundColor: isHovered ? '#1F4D3F' : '#EAF0EC',
+            color: isHovered ? '#FFFFFF' : '#1F4D3F',
+          }
+        : {
+            rotate: isHovered ? -6 : 0,
+            scale: isHovered ? 1.06 : 1,
+            backgroundColor: isHovered ? '#1F4D3F' : '#EAF0EC',
+            color: isHovered ? '#FFFFFF' : '#1F4D3F',
+          },
+      transition: {
+        duration: prefersReducedMotion ? 0.15 : 0.42,
+        ease: HIGHLIGHTS_HOVER_EASE,
       },
     };
   }
@@ -156,17 +224,29 @@ export function HighlightsSection() {
         </div>
 
         {/* Cards */}
-        <div className="group/cards flex flex-wrap gap-5">
+        <div
+          onPointerLeave={() => setHoveredCard(null)}
+          className="flex flex-wrap gap-5"
+        >
           {/* Card 1: 8 Residences */}
-          <motion.article
+          <motion.div
             {...cardEntrance(0.15)}
-            className="group/card relative flex min-w-0 flex-1 basis-full sm:basis-[250px] flex-col gap-3.5 overflow-hidden rounded-[24px] border border-[#E4E1D6] bg-white px-6 pt-9 pb-8 sm:px-7 sm:pt-10 transition-[transform,box-shadow,border-color,opacity] duration-[350ms] ease-[cubic-bezier(0.2,0.7,0.2,1)] group-hover/cards:opacity-75 hover:!opacity-100 hover:-translate-y-2 hover:border-[#1F4D3F] hover:shadow-[0_22px_40px_rgba(20,32,28,0.12)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:group-hover/cards:opacity-100"
+            className="flex min-w-0 flex-1 basis-full sm:basis-[250px]"
           >
-            <span
-              aria-hidden="true"
-              className="absolute top-0 left-0 h-[3px] w-14 bg-[#1F4D3F] transition-[width] duration-[550ms] ease-[cubic-bezier(0.2,0.7,0.2,1)] group-hover/card:w-full motion-reduce:transition-none"
-            />
-            <div className="mb-2.5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EAF0EC] text-[#1F4D3F] transition-[background-color,color,transform] duration-[350ms] ease-[cubic-bezier(0.2,0.7,0.2,1)] group-hover/card:bg-[#1F4D3F] group-hover/card:text-white group-hover/card:-rotate-8 group-hover/card:scale-[1.08] motion-reduce:transition-none motion-reduce:group-hover/card:rotate-0 motion-reduce:group-hover/card:scale-100">
+            <motion.article
+              {...cardHoverMotion(0)}
+              style={{ willChange: 'transform, opacity' }}
+              className="relative flex w-full flex-col gap-3.5 overflow-hidden rounded-[24px] border border-[#E4E1D6] bg-white px-6 pt-9 pb-8 sm:px-7 sm:pt-10"
+            >
+              <motion.span
+                aria-hidden="true"
+                {...topBarMotion(0)}
+                className="absolute top-0 left-0 h-[3px] w-full origin-left bg-[#1F4D3F]"
+              />
+              <motion.div
+                {...iconBadgeMotion(0)}
+                className="mb-2.5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EAF0EC] text-[#1F4D3F]"
+              >
               <svg
                 width="28"
                 height="28"
@@ -206,7 +286,7 @@ export function HighlightsSection() {
                   ))}
                 </g>
               </svg>
-            </div>
+              </motion.div>
             <h3 className="font-display text-[30px] font-semibold leading-[1.1] tracking-[-0.02em] text-[#14201C]">
               <span className="sr-only">8</span>
               <span aria-hidden="true" className="tabular-nums">
@@ -214,27 +294,39 @@ export function HighlightsSection() {
               </span>{' '}
               Residences
             </h3>
-            <p className="text-[17px] font-medium text-[#1F4D3F] transition-colors duration-300 group-hover/card:text-[#14201C] motion-reduce:transition-none">
+            <p
+              className={`text-[17px] font-medium transition-colors duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                hoveredCard === 0 ? 'text-[#14201C]' : 'text-[#1F4D3F]'
+              }`}
+            >
               Curated studios to 3-bed homes
             </p>
             <p className="text-[15.5px] leading-[1.65] text-[#4F5C57]">
               Individually designed furnished homes across five coastal
               neighborhoods.
             </p>
-          </motion.article>
+            </motion.article>
+          </motion.div>
 
           {/* Card 2: 30+ Nights */}
-          <motion.article
+          <motion.div
             {...cardEntrance(0.27)}
-            onMouseEnter={() => setNightsHovered(true)}
-            onMouseLeave={() => setNightsHovered(false)}
-            className="group/card relative flex min-w-0 flex-1 basis-full sm:basis-[250px] flex-col gap-3.5 overflow-hidden rounded-[24px] border border-[#E4E1D6] bg-white px-6 pt-9 pb-8 sm:px-7 sm:pt-10 transition-[transform,box-shadow,border-color,opacity] duration-[350ms] ease-[cubic-bezier(0.2,0.7,0.2,1)] group-hover/cards:opacity-75 hover:!opacity-100 hover:-translate-y-2 hover:border-[#1F4D3F] hover:shadow-[0_22px_40px_rgba(20,32,28,0.12)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:group-hover/cards:opacity-100"
+            className="flex min-w-0 flex-1 basis-full sm:basis-[250px]"
           >
-            <span
-              aria-hidden="true"
-              className="absolute top-0 left-0 h-[3px] w-14 bg-[#1F4D3F] transition-[width] duration-[550ms] ease-[cubic-bezier(0.2,0.7,0.2,1)] group-hover/card:w-full motion-reduce:transition-none"
-            />
-            <div className="mb-2.5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EAF0EC] text-[#1F4D3F] transition-[background-color,color,transform] duration-[350ms] ease-[cubic-bezier(0.2,0.7,0.2,1)] group-hover/card:bg-[#1F4D3F] group-hover/card:text-white group-hover/card:-rotate-8 group-hover/card:scale-[1.08] motion-reduce:transition-none motion-reduce:group-hover/card:rotate-0 motion-reduce:group-hover/card:scale-100">
+            <motion.article
+              {...cardHoverMotion(1)}
+              style={{ willChange: 'transform, opacity' }}
+              className="relative flex w-full flex-col gap-3.5 overflow-hidden rounded-[24px] border border-[#E4E1D6] bg-white px-6 pt-9 pb-8 sm:px-7 sm:pt-10"
+            >
+              <motion.span
+                aria-hidden="true"
+                {...topBarMotion(1)}
+                className="absolute top-0 left-0 h-[3px] w-full origin-left bg-[#1F4D3F]"
+              />
+              <motion.div
+                {...iconBadgeMotion(1)}
+                className="mb-2.5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EAF0EC] text-[#1F4D3F]"
+              >
               <svg
                 width="28"
                 height="28"
@@ -267,7 +359,7 @@ export function HighlightsSection() {
                   }
                 />
               </svg>
-            </div>
+              </motion.div>
             <h3 className="font-display text-[30px] font-semibold leading-[1.1] tracking-[-0.02em] text-[#14201C]">
               <span className="sr-only">30+</span>
               <span aria-hidden="true" className="tabular-nums">
@@ -275,25 +367,39 @@ export function HighlightsSection() {
               </span>{' '}
               Nights
             </h3>
-            <p className="text-[17px] font-medium text-[#1F4D3F] transition-colors duration-300 group-hover/card:text-[#14201C] motion-reduce:transition-none">
+            <p
+              className={`text-[17px] font-medium transition-colors duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                hoveredCard === 1 ? 'text-[#14201C]' : 'text-[#1F4D3F]'
+              }`}
+            >
               Flexible medium-term terms
             </p>
             <p className="text-[15.5px] leading-[1.65] text-[#4F5C57]">
               Structured for corporate projects, medical contracts, and
               relocations.
             </p>
-          </motion.article>
+            </motion.article>
+          </motion.div>
 
           {/* Card 3: All-inclusive */}
-          <motion.article
+          <motion.div
             {...cardEntrance(0.39)}
-            className="group/card relative flex min-w-0 flex-1 basis-full sm:basis-[250px] flex-col gap-3.5 overflow-hidden rounded-[24px] border border-[#E4E1D6] bg-white px-6 pt-9 pb-8 sm:px-7 sm:pt-10 transition-[transform,box-shadow,border-color,opacity] duration-[350ms] ease-[cubic-bezier(0.2,0.7,0.2,1)] group-hover/cards:opacity-75 hover:!opacity-100 hover:-translate-y-2 hover:border-[#1F4D3F] hover:shadow-[0_22px_40px_rgba(20,32,28,0.12)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:group-hover/cards:opacity-100"
+            className="flex min-w-0 flex-1 basis-full sm:basis-[250px]"
           >
-            <span
-              aria-hidden="true"
-              className="absolute top-0 left-0 h-[3px] w-14 bg-[#1F4D3F] transition-[width] duration-[550ms] ease-[cubic-bezier(0.2,0.7,0.2,1)] group-hover/card:w-full motion-reduce:transition-none"
-            />
-            <div className="mb-2.5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EAF0EC] text-[#1F4D3F] transition-[background-color,color,transform] duration-[350ms] ease-[cubic-bezier(0.2,0.7,0.2,1)] group-hover/card:bg-[#1F4D3F] group-hover/card:text-white group-hover/card:-rotate-8 group-hover/card:scale-[1.08] motion-reduce:transition-none motion-reduce:group-hover/card:rotate-0 motion-reduce:group-hover/card:scale-100">
+            <motion.article
+              {...cardHoverMotion(2)}
+              style={{ willChange: 'transform, opacity' }}
+              className="relative flex w-full flex-col gap-3.5 overflow-hidden rounded-[24px] border border-[#E4E1D6] bg-white px-6 pt-9 pb-8 sm:px-7 sm:pt-10"
+            >
+              <motion.span
+                aria-hidden="true"
+                {...topBarMotion(2)}
+                className="absolute top-0 left-0 h-[3px] w-full origin-left bg-[#1F4D3F]"
+              />
+              <motion.div
+                {...iconBadgeMotion(2)}
+                className="mb-2.5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EAF0EC] text-[#1F4D3F]"
+              >
               <svg
                 width="28"
                 height="28"
@@ -364,29 +470,43 @@ export function HighlightsSection() {
                 />
                 <circle cx="12" cy="20" r="1" fill="currentColor" />
               </svg>
-            </div>
+              </motion.div>
             <h3 className="font-display text-[30px] font-semibold leading-[1.1] tracking-[-0.02em] text-[#14201C]">
               All-inclusive
             </h3>
-            <p className="text-[17px] font-medium text-[#1F4D3F] transition-colors duration-300 group-hover/card:text-[#14201C] motion-reduce:transition-none">
+            <p
+              className={`text-[17px] font-medium transition-colors duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                hoveredCard === 2 ? 'text-[#14201C]' : 'text-[#1F4D3F]'
+              }`}
+            >
               Utilities &amp; 1 Gbps fiber
             </p>
             <p className="text-[15.5px] leading-[1.65] text-[#4F5C57]">
               Electricity, water, municipal services, and workspace internet
               bundled.
             </p>
-          </motion.article>
+            </motion.article>
+          </motion.div>
 
           {/* Card 4: Direct desk */}
-          <motion.article
+          <motion.div
             {...cardEntrance(0.51)}
-            className="group/card relative flex min-w-0 flex-1 basis-full sm:basis-[250px] flex-col gap-3.5 overflow-hidden rounded-[24px] border border-[#E4E1D6] bg-white px-6 pt-9 pb-8 sm:px-7 sm:pt-10 transition-[transform,box-shadow,border-color,opacity] duration-[350ms] ease-[cubic-bezier(0.2,0.7,0.2,1)] group-hover/cards:opacity-75 hover:!opacity-100 hover:-translate-y-2 hover:border-[#1F4D3F] hover:shadow-[0_22px_40px_rgba(20,32,28,0.12)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:group-hover/cards:opacity-100"
+            className="flex min-w-0 flex-1 basis-full sm:basis-[250px]"
           >
-            <span
-              aria-hidden="true"
-              className="absolute top-0 left-0 h-[3px] w-14 bg-[#1F4D3F] transition-[width] duration-[550ms] ease-[cubic-bezier(0.2,0.7,0.2,1)] group-hover/card:w-full motion-reduce:transition-none"
-            />
-            <div className="mb-2.5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EAF0EC] text-[#1F4D3F] transition-[background-color,color,transform] duration-[350ms] ease-[cubic-bezier(0.2,0.7,0.2,1)] group-hover/card:bg-[#1F4D3F] group-hover/card:text-white group-hover/card:-rotate-8 group-hover/card:scale-[1.08] motion-reduce:transition-none motion-reduce:group-hover/card:rotate-0 motion-reduce:group-hover/card:scale-100">
+            <motion.article
+              {...cardHoverMotion(3)}
+              style={{ willChange: 'transform, opacity' }}
+              className="relative flex w-full flex-col gap-3.5 overflow-hidden rounded-[24px] border border-[#E4E1D6] bg-white px-6 pt-9 pb-8 sm:px-7 sm:pt-10"
+            >
+              <motion.span
+                aria-hidden="true"
+                {...topBarMotion(3)}
+                className="absolute top-0 left-0 h-[3px] w-full origin-left bg-[#1F4D3F]"
+              />
+              <motion.div
+                {...iconBadgeMotion(3)}
+                className="mb-2.5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EAF0EC] text-[#1F4D3F]"
+              >
               <svg
                 width="28"
                 height="28"
@@ -427,18 +547,23 @@ export function HighlightsSection() {
                   ))}
                 </g>
               </svg>
-            </div>
+              </motion.div>
             <h3 className="font-display text-[30px] font-semibold leading-[1.1] tracking-[-0.02em] text-[#14201C]">
               Direct desk
             </h3>
-            <p className="text-[17px] font-medium text-[#1F4D3F] transition-colors duration-300 group-hover/card:text-[#14201C] motion-reduce:transition-none">
+            <p
+              className={`text-[17px] font-medium transition-colors duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                hoveredCard === 3 ? 'text-[#14201C]' : 'text-[#1F4D3F]'
+              }`}
+            >
               Automated quoting
             </p>
             <p className="text-[15.5px] leading-[1.65] text-[#4F5C57]">
               Itemized USD rate calculations sent by email, or direct owner
               review when needed.
             </p>
-          </motion.article>
+            </motion.article>
+          </motion.div>
         </div>
       </div>
     </section>
