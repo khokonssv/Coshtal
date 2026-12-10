@@ -610,9 +610,7 @@ export function ChatWidget() {
 
                     {hasBookingForm && (
                       <div className="w-full max-w-full sm:max-w-[96%]">
-                        <ChatBookingFormCard
-                          onSubmitted={() => scrollToBottom(true)}
-                        />
+                        <ChatBookingFormCard />
                       </div>
                     )}
                   </motion.div>

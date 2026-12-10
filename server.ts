@@ -729,10 +729,30 @@ async function startServer() {
         return;
       }
 
+      const trimmedText = rawText.trim();
+      if (!trimmedText) {
+        res.json({
+          success: true,
+          status: 'Email Sent',
+          emailConfirmation: true,
+          message: 'We emailed you with all the details for your stay.',
+        });
+        return;
+      }
+
       let parsed: unknown;
       try {
-        parsed = JSON.parse(rawText);
+        parsed = JSON.parse(trimmedText);
       } catch {
+        if (/workflow\s+was\s+started/i.test(trimmedText)) {
+          res.json({
+            success: true,
+            status: 'Email Sent',
+            emailConfirmation: true,
+            message: 'We emailed you with all the details for your stay.',
+          });
+          return;
+        }
         res.json({
           success: false,
           message:
@@ -747,6 +767,28 @@ async function startServer() {
           success: false,
           message:
             'We could not process your rental request right now. Please try again in a moment.',
+        });
+        return;
+      }
+
+      const record = normalized as Record<string, unknown>;
+      const msg = typeof record.message === 'string' ? record.message.trim() : '';
+      const explicitFailure =
+        record.success === false ||
+        record.success === 'false' ||
+        record.ok === false ||
+        (typeof record.error === 'string' && record.error.trim().length > 0);
+
+      if (!explicitFailure && /workflow\s+was\s+started/i.test(msg)) {
+        res.json({
+          ...record,
+          success: true,
+          status:
+            typeof record.status === 'string' && record.status.trim()
+              ? record.status
+              : 'Email Sent',
+          emailConfirmation: true,
+          message: 'We emailed you with all the details for your stay.',
         });
         return;
       }

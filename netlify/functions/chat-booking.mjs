@@ -160,13 +160,63 @@ export async function handler(event) {
       });
     }
 
-    const parsed = JSON.parse(rawText);
+    const trimmedText = rawText.trim();
+    if (!trimmedText) {
+      return jsonResponse(200, {
+        success: true,
+        status: 'Email Sent',
+        emailConfirmation: true,
+        message: 'We emailed you with all the details for your stay.',
+      });
+    }
+
+    let parsed;
+    try {
+      parsed = JSON.parse(trimmedText);
+    } catch {
+      if (/workflow\s+was\s+started/i.test(trimmedText)) {
+        return jsonResponse(200, {
+          success: true,
+          status: 'Email Sent',
+          emailConfirmation: true,
+          message: 'We emailed you with all the details for your stay.',
+        });
+      }
+      return jsonResponse(200, {
+        success: false,
+        message:
+          'We could not process your rental request right now. Please try again in a moment.',
+      });
+    }
+
     const normalized = Array.isArray(parsed) ? parsed[0] : parsed;
     if (!normalized || typeof normalized !== 'object') {
       return jsonResponse(200, {
         success: false,
         message:
           'We could not process your rental request right now. Please try again in a moment.',
+      });
+    }
+
+    const msg =
+      typeof normalized.message === 'string' ? normalized.message.trim() : '';
+    const explicitFailure =
+      normalized.success === false ||
+      normalized.success === 'false' ||
+      normalized.ok === false ||
+      (typeof normalized.error === 'string' &&
+        normalized.error.trim().length > 0);
+
+    if (!explicitFailure && /workflow\s+was\s+started/i.test(msg)) {
+      return jsonResponse(200, {
+        ...normalized,
+        success: true,
+        status:
+          typeof normalized.status === 'string' && normalized.status.trim()
+            ? normalized.status
+            : 'Email Sent',
+        emailConfirmation: true,
+        message: 'We emailed you with all the details for your stay.',
       });
     }
 

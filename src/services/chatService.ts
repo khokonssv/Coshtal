@@ -54,6 +54,11 @@ export interface ChatBookingResponse {
   success: boolean;
   status?: string;
   message?: string;
+  emailConfirmation?: boolean;
+  prospectName?: string;
+  prospectEmail?: string;
+  guestType?: string;
+  notes?: string;
   property?: string;
   checkIn?: string;
   checkOut?: string;
@@ -454,6 +459,25 @@ export async function sendChatMessage(params: {
   }
 }
 
+function hasScalarValue(val: unknown): val is number | string {
+  if (typeof val === 'number') return Number.isFinite(val);
+  if (typeof val === 'string') return val.trim().length > 0;
+  return false;
+}
+
+function calculateStayNights(checkIn?: string, checkOut?: string): number | null {
+  if (!checkIn || !checkOut) return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(checkIn) || !/^\d{4}-\d{2}-\d{2}$/.test(checkOut)) {
+    return null;
+  }
+  const start = Date.parse(`${checkIn}T00:00:00Z`);
+  const end = Date.parse(`${checkOut}T00:00:00Z`);
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) {
+    return null;
+  }
+  return Math.round((end - start) / (1000 * 60 * 60 * 24));
+}
+
 function normalizeBookingResponse(
   raw: unknown,
   fallback: ChatBookingInput
@@ -463,48 +487,133 @@ function normalizeBookingResponse(
     return { success: false, message: BOOKING_ERROR_MESSAGE };
   }
   const r = obj as Record<string, unknown>;
+  const rawMessage = typeof r.message === 'string' ? r.message.trim() : '';
+  const isWorkflowStarted = /workflow\s+was\s+started/i.test(rawMessage);
+  const explicitFailure =
+    r.success === false ||
+    r.success === 'false' ||
+    r.ok === false ||
+    (typeof r.error === 'string' && r.error.trim().length > 0);
+
+  const hasPricingData =
+    hasScalarValue(r.monthlyRate) ||
+    hasScalarValue(r.estimatedTotal) ||
+    hasScalarValue(r.cleaningFee) ||
+    hasScalarValue(r.deposit);
+
   const success =
-    r.success === true || r.success === 'true' || r.ok === true;
+    !explicitFailure &&
+    (r.success === true ||
+      r.success === 'true' ||
+      r.ok === true ||
+      isWorkflowStarted ||
+      hasPricingData ||
+      typeof r.status === 'string');
+
+  const emailConfirmation =
+    r.emailConfirmation === true ||
+    isWorkflowStarted ||
+    (!hasPricingData && success);
+
+  const resolvedProperty =
+    typeof r.property === 'string' && r.property.trim()
+      ? r.property.trim()
+      : fallback.property;
+  const resolvedCheckIn =
+    typeof r.checkIn === 'string' && r.checkIn.trim()
+      ? r.checkIn.trim()
+      : fallback.checkIn;
+  const resolvedCheckOut =
+    typeof r.checkOut === 'string' && r.checkOut.trim()
+      ? r.checkOut.trim()
+      : fallback.checkOut;
+
+  const resolvedNights = hasScalarValue(r.nights)
+    ? r.nights
+    : calculateStayNights(resolvedCheckIn, resolvedCheckOut);
+
+  const resolvedStatus =
+    typeof r.status === 'string' && r.status.trim()
+      ? r.status.trim()
+      : emailConfirmation
+        ? 'Email Sent'
+        : undefined;
+
+  const resolvedMessage = isWorkflowStarted
+    ? 'We emailed you with all the details for your stay.'
+    : rawMessage ||
+      (success && emailConfirmation
+        ? 'We emailed you with all the details for your stay.'
+        : undefined);
 
   return {
     success,
-    status: typeof r.status === 'string' ? r.status : undefined,
-    message: typeof r.message === 'string' ? r.message : undefined,
-    property:
-      typeof r.property === 'string' && r.property.trim()
-        ? r.property
-        : fallback.property,
-    checkIn:
-      typeof r.checkIn === 'string' && r.checkIn.trim()
-        ? r.checkIn
-        : fallback.checkIn,
-    checkOut:
-      typeof r.checkOut === 'string' && r.checkOut.trim()
-        ? r.checkOut
-        : fallback.checkOut,
-    nights:
-      typeof r.nights === 'number' || typeof r.nights === 'string'
-        ? r.nights
-        : null,
-    monthlyRate:
-      typeof r.monthlyRate === 'number' || typeof r.monthlyRate === 'string'
-        ? r.monthlyRate
-        : null,
-    estimatedTotal:
-      typeof r.estimatedTotal === 'number' || typeof r.estimatedTotal === 'string'
-        ? r.estimatedTotal
-        : null,
-    cleaningFee:
-      typeof r.cleaningFee === 'number' || typeof r.cleaningFee === 'string'
-        ? r.cleaningFee
-        : null,
-    deposit:
-      typeof r.deposit === 'number' || typeof r.deposit === 'string'
-        ? r.deposit
-        : null,
+    status: resolvedStatus,
+    message: resolvedMessage,
+    emailConfirmation,
+    prospectName:
+      typeof r.prospectName === 'string' && r.prospectName.trim()
+        ? r.prospectName.trim()
+        : fallback.prospectName.trim(),
+    prospectEmail:
+      typeof r.prospectEmail === 'string' && r.prospectEmail.trim()
+        ? r.prospectEmail.trim()
+        : fallback.prospectEmail.trim(),
+    guestType:
+      typeof r.guestType === 'string' && r.guestType.trim()
+        ? r.guestType.trim()
+        : fallback.guestType,
+    notes:
+      typeof r.notes === 'string' ? r.notes.trim() : fallback.notes.trim(),
+    property: resolvedProperty,
+    checkIn: resolvedCheckIn,
+    checkOut: resolvedCheckOut,
+    nights: resolvedNights,
+    monthlyRate: hasScalarValue(r.monthlyRate) ? r.monthlyRate : null,
+    estimatedTotal: hasScalarValue(r.estimatedTotal) ? r.estimatedTotal : null,
+    cleaningFee: hasScalarValue(r.cleaningFee) ? r.cleaningFee : null,
+    deposit: hasScalarValue(r.deposit) ? r.deposit : null,
     availabilityNote:
       typeof r.availabilityNote === 'string' ? r.availabilityNote : undefined,
   };
+}
+
+async function parseBookingPayload(
+  response: Response,
+  input: ChatBookingInput
+): Promise<ChatBookingResponse> {
+  const rawText = await response.text();
+  const trimmed = rawText.trim();
+
+  if (!trimmed) {
+    return normalizeBookingResponse(
+      {
+        success: true,
+        status: 'Email Sent',
+        emailConfirmation: true,
+        message: 'We emailed you with all the details for your stay.',
+      },
+      input
+    );
+  }
+
+  try {
+    const parsed: unknown = JSON.parse(trimmed);
+    return normalizeBookingResponse(parsed, input);
+  } catch {
+    if (/workflow\s+was\s+started/i.test(trimmed)) {
+      return normalizeBookingResponse(
+        {
+          success: true,
+          status: 'Email Sent',
+          emailConfirmation: true,
+          message: 'We emailed you with all the details for your stay.',
+        },
+        input
+      );
+    }
+    return { success: false, message: BOOKING_ERROR_MESSAGE };
+  }
 }
 
 export async function submitChatBooking(
@@ -544,12 +653,13 @@ export async function submitChatBooking(
       if (
         proxyRes.status === 404 ||
         proxyRes.status === 405 ||
-        !contentType.includes('application/json')
+        contentType.includes('text/html')
       ) {
         shouldFallbackToDirect = true;
+      } else if (!proxyRes.ok && proxyRes.status >= 500) {
+        shouldFallbackToDirect = true;
       } else {
-        const json: unknown = await proxyRes.json();
-        return normalizeBookingResponse(json, input);
+        return await parseBookingPayload(proxyRes, input);
       }
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') {
@@ -574,8 +684,7 @@ export async function submitChatBooking(
         return { success: false, message: BOOKING_ERROR_MESSAGE };
       }
 
-      const json: unknown = await directRes.json();
-      return normalizeBookingResponse(json, input);
+      return await parseBookingPayload(directRes, input);
     }
 
     return { success: false, message: BOOKING_ERROR_MESSAGE };
