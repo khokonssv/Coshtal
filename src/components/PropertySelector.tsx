@@ -1,9 +1,12 @@
-import { AlertCircle } from 'lucide-react';
+import { AlertCircle, Building2 } from 'lucide-react';
 import { Link } from '../context/RouterContext';
 import { PROPERTY_LISTINGS } from '../data/properties';
 import type { PropertyListing } from '../types/property';
 import { PropertyVisual } from './PropertyVisual';
-import { SelectInput } from './ui/InputControls';
+import {
+  CustomDropdown,
+  type CustomDropdownOption,
+} from './ui/CustomDropdown';
 
 interface PropertySelectorProps {
   selectedSlug: string;
@@ -11,6 +14,14 @@ interface PropertySelectorProps {
   disabled?: boolean;
   error?: string;
 }
+
+const PROPERTY_DROPDOWN_OPTIONS: ReadonlyArray<CustomDropdownOption> =
+  PROPERTY_LISTINGS.map((listing) => ({
+    value: listing.slug,
+    label: `${listing.n8nUnit} — ${listing.neighborhood}`,
+    description: `${listing.name} · ${listing.bedroomCategory} · ${listing.areaSqFt.toLocaleString('en-US')} sq ft`,
+    trailing: `${listing.bedroomCategory}`,
+  }));
 
 export function PropertySelector({
   selectedSlug,
@@ -42,33 +53,24 @@ export function PropertySelector({
         </Link>
       </div>
 
-      <SelectInput
+      <CustomDropdown
         id="quote-property-select"
-        name="propertySlug"
         value={selectedSlug}
-        onChange={(e) => {
-          const listing = PROPERTY_LISTINGS.find(
-            (item) => item.slug === e.target.value
-          );
+        onChange={(slug) => {
+          const listing = PROPERTY_LISTINGS.find((item) => item.slug === slug);
           if (listing) {
             onSelectProperty(listing);
           }
         }}
+        options={PROPERTY_DROPDOWN_OPTIONS}
+        placeholder="Select a Cohostal residence..."
+        menuHeader={`All ${PROPERTY_LISTINGS.length} furnished residences`}
+        leadingIcon={<Building2 className="h-4 w-4" />}
         disabled={disabled}
         hasError={Boolean(error)}
-        aria-invalid={Boolean(error)}
-        aria-describedby={error ? 'property-error' : undefined}
-        required
-      >
-        <option value="" disabled>
-          Select a Cohostal residence...
-        </option>
-        {PROPERTY_LISTINGS.map((listing) => (
-          <option key={listing.slug} value={listing.slug}>
-            {listing.n8nUnit} — {listing.neighborhood} ({listing.bedroomCategory})
-          </option>
-        ))}
-      </SelectInput>
+        ariaInvalid={Boolean(error)}
+        ariaDescribedBy={error ? 'property-error' : undefined}
+      />
 
       {selectedListing && (
         <div className="flex flex-col gap-4 rounded-xl border border-[#CFE2D8] bg-[#F4F8F5]/75 p-4 sm:flex-row sm:items-center">

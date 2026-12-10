@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Loader2 } from 'lucide-react';
+import { Briefcase, Loader2 } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { GUEST_TYPE_OPTIONS } from '../config/n8n';
 import { getPropertyBySlug } from '../data/properties';
@@ -15,13 +15,23 @@ import type {
 import { hasFormErrors, validateQuoteForm } from '../utils/validation';
 import { ErrorNotice } from './ErrorNotice';
 import { PropertySelector } from './PropertySelector';
+import {
+  CustomDropdown,
+  type CustomDropdownOption,
+} from './ui/CustomDropdown';
+import { CustomDatePicker } from './ui/CustomDatePicker';
 import { FormField } from './ui/FormField';
 import {
-  DateInput,
-  SelectInput,
   TextareaInput,
   TextInput,
 } from './ui/InputControls';
+
+function getNextDayIso(dateIso: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateIso)) return '';
+  const [y, m, d] = dateIso.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + 1));
+  return dt.toISOString().slice(0, 10);
+}
 
 interface QuoteRequestFormProps {
   onQuoteReceived: (quote: QuoteResult, approvalRequestId?: string) => void;
@@ -39,6 +49,22 @@ const INITIAL_VALUES: QuoteRequestInput = {
   guestType: '',
   notes: '',
 };
+
+const GUEST_TYPE_DESCRIPTIONS: Record<GuestType, string> = {
+  'Business Traveler': 'Corporate assignments, project work, and extended stays',
+  'Travel Nurse': '13-week clinical contracts and nearby hospital placements',
+  Relocation: 'Transitional furnished housing while moving to the coast',
+  'Insurance Housing': 'Temporary accommodation arranged during home repairs',
+  Family: 'Extended family visits and multi-week coastal stays',
+  Other: 'Sabbaticals, academic terms, or custom stay arrangements',
+};
+
+const GUEST_TYPE_DROPDOWN_OPTIONS: ReadonlyArray<CustomDropdownOption> =
+  GUEST_TYPE_OPTIONS.map((type) => ({
+    value: type,
+    label: type,
+    description: GUEST_TYPE_DESCRIPTIONS[type],
+  }));
 
 const FIELD_ORDER_TO_ID: Array<{
   key: keyof QuoteFormErrors;
@@ -221,15 +247,19 @@ export function QuoteRequestForm({
           required
           error={errors.checkInDate}
         >
-          <DateInput
+          <CustomDatePicker
             id="check-in-date"
             name="checkInDate"
             value={values.checkInDate}
-            onChange={(e) => updateField('checkInDate', e.target.value)}
+            onChange={(nextDate) => updateField('checkInDate', nextDate)}
+            placeholder="Select check-in date..."
+            rangeStart={values.checkInDate}
+            rangeEnd={values.checkOutDate}
+            initialViewDate={values.checkOutDate || undefined}
             disabled={isSubmitting}
             hasError={Boolean(errors.checkInDate)}
-            aria-invalid={Boolean(errors.checkInDate)}
-            aria-describedby={
+            ariaInvalid={Boolean(errors.checkInDate)}
+            ariaDescribedBy={
               errors.checkInDate ? 'check-in-date-error' : undefined
             }
             required
@@ -242,16 +272,21 @@ export function QuoteRequestForm({
           required
           error={errors.checkOutDate}
         >
-          <DateInput
+          <CustomDatePicker
             id="check-out-date"
             name="checkOutDate"
             value={values.checkOutDate}
-            min={values.checkInDate || undefined}
-            onChange={(e) => updateField('checkOutDate', e.target.value)}
+            min={getNextDayIso(values.checkInDate) || undefined}
+            onChange={(nextDate) => updateField('checkOutDate', nextDate)}
+            placeholder="Select check-out date..."
+            rangeStart={values.checkInDate}
+            rangeEnd={values.checkOutDate}
+            initialViewDate={values.checkInDate || undefined}
+            quickStayBaseDate={values.checkInDate || undefined}
             disabled={isSubmitting}
             hasError={Boolean(errors.checkOutDate)}
-            aria-invalid={Boolean(errors.checkOutDate)}
-            aria-describedby={
+            ariaInvalid={Boolean(errors.checkOutDate)}
+            ariaDescribedBy={
               errors.checkOutDate ? 'check-out-date-error' : undefined
             }
             required
@@ -313,28 +348,21 @@ export function QuoteRequestForm({
           required
           error={errors.guestType}
         >
-          <SelectInput
+          <CustomDropdown
             id="guest-type"
-            name="guestType"
             value={values.guestType}
-            onChange={(e) =>
-              updateField('guestType', e.target.value as GuestType | '')
+            onChange={(nextVal) =>
+              updateField('guestType', nextVal as GuestType | '')
             }
+            options={GUEST_TYPE_DROPDOWN_OPTIONS}
+            placeholder="Select stay purpose..."
+            menuHeader="Purpose of stay"
+            leadingIcon={<Briefcase className="h-4 w-4" />}
             disabled={isSubmitting}
             hasError={Boolean(errors.guestType)}
-            aria-invalid={Boolean(errors.guestType)}
-            aria-describedby={errors.guestType ? 'guest-type-error' : undefined}
-            required
-          >
-            <option value="" disabled>
-              Select stay purpose
-            </option>
-            {GUEST_TYPE_OPTIONS.map((type) => (
-              <option key={type} value={type}>
-                {type}
-              </option>
-            ))}
-          </SelectInput>
+            ariaInvalid={Boolean(errors.guestType)}
+            ariaDescribedBy={errors.guestType ? 'guest-type-error' : undefined}
+          />
         </FormField>
 
         <FormField

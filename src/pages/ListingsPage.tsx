@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
-import { Search, X } from 'lucide-react';
+import { MapPin, Search, X } from 'lucide-react';
 import { Reveal } from '../components/motion/Reveal';
 import { PropertyCard } from '../components/PropertyCard';
+import { CustomDropdown } from '../components/ui/CustomDropdown';
 import { Link } from '../context/RouterContext';
 import { PROPERTY_LISTINGS } from '../data/properties';
 import type { BedroomCategory, NeighborhoodName } from '../types/property';
@@ -151,22 +152,21 @@ export function ListingsPage() {
               />
             </div>
 
-            <select
-              aria-label="Filter by neighborhood"
+            <CustomDropdown
+              ariaLabel="Filter by neighborhood"
+              triggerSurface="canvas"
               value={neighborhoodFilter}
-              onChange={(e) =>
-                setNeighborhoodFilter(
-                  e.target.value as 'All' | NeighborhoodName
-                )
+              onChange={(val) =>
+                setNeighborhoodFilter(val as 'All' | NeighborhoodName)
               }
-              className="min-h-[44px] w-full sm:w-auto rounded-xl border border-[#DCD9D0] bg-[#FAF9F6] px-3.5 text-base sm:text-sm text-[#1C1E1C] transition-colors focus:border-[#1E4D3B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1E4D3B]/15"
-            >
-              {NEIGHBORHOOD_FILTERS.map((neighborhood) => (
-                <option key={neighborhood} value={neighborhood}>
-                  {neighborhood === 'All' ? 'All Neighborhoods' : neighborhood}
-                </option>
-              ))}
-            </select>
+              options={NEIGHBORHOOD_FILTERS.map((neighborhood) => ({
+                value: neighborhood,
+                label:
+                  neighborhood === 'All' ? 'All Neighborhoods' : neighborhood,
+              }))}
+              leadingIcon={<MapPin className="h-4 w-4" />}
+              className="w-full sm:w-52"
+            />
 
             {hasActiveFilters && (
               <button

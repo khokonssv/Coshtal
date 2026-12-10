@@ -17,6 +17,18 @@ import {
   type ChatBookingProperty,
   type ChatBookingResponse,
 } from '../services/chatService';
+import { CustomDatePicker } from './ui/CustomDatePicker';
+import { CustomDropdown } from './ui/CustomDropdown';
+
+const CHAT_PROPERTY_OPTIONS = CHAT_BOOKING_PROPERTIES.map((prop) => ({
+  value: prop,
+  label: prop,
+}));
+
+const CHAT_GUEST_TYPE_OPTIONS = CHAT_BOOKING_GUEST_TYPES.map((type) => ({
+  value: type,
+  label: type,
+}));
 
 interface ChatBookingFormCardProps {
   onSubmitted?: (result: ChatBookingResponse) => void;
@@ -731,27 +743,20 @@ export function ChatBookingFormCard({ onSubmitted }: ChatBookingFormCardProps) {
               >
                 Property <span className="text-[#9B3B31]">*</span>
               </label>
-              <select
+              <CustomDropdown
                 id={`${formUid}-property`}
+                size="sm"
+                triggerSurface="canvas"
+                maxHeightClassName="max-h-[210px]"
                 value={values.property}
-                onChange={(e) => updateField('property', e.target.value)}
+                onChange={(val) => updateField('property', val)}
                 onBlur={() => markTouched('property')}
+                options={CHAT_PROPERTY_OPTIONS}
+                placeholder="Select a residence..."
                 disabled={isSubmitting}
-                required
-                aria-invalid={shouldShowError('property')}
-                className={`min-h-[46px] sm:min-h-[38px] w-full rounded-xl border bg-[#FAF9F6] px-3 py-2 sm:py-1.5 text-base sm:text-xs text-[#1C1E1C] transition-colors focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1E4D3B]/15 ${
-                  shouldShowError('property')
-                    ? 'border-[#C96B61] focus:border-[#B84A3E]'
-                    : 'border-[#DCD9D0] focus:border-[#1E4D3B]'
-                }`}
-              >
-                <option value="">Select a residence...</option>
-                {CHAT_BOOKING_PROPERTIES.map((prop) => (
-                  <option key={prop} value={prop}>
-                    {prop}
-                  </option>
-                ))}
-              </select>
+                hasError={shouldShowError('property')}
+                ariaInvalid={shouldShowError('property')}
+              />
               {shouldShowError('property') && (
                 <span className="text-xs text-[#9B3B31]">
                   {errors.property}
@@ -768,21 +773,23 @@ export function ChatBookingFormCard({ onSubmitted }: ChatBookingFormCardProps) {
                 >
                   Check-in date <span className="text-[#9B3B31]">*</span>
                 </label>
-                <input
+                <CustomDatePicker
                   id={`${formUid}-checkin`}
-                  type="date"
-                  min={todayIso}
+                  size="sm"
+                  triggerSurface="canvas"
+                  align="left"
                   value={values.checkIn}
-                  onChange={(e) => updateField('checkIn', e.target.value)}
+                  min={todayIso}
+                  onChange={(nextVal) => updateField('checkIn', nextVal)}
                   onBlur={() => markTouched('checkIn')}
+                  placeholder="Check-in"
+                  rangeStart={values.checkIn}
+                  rangeEnd={values.checkOut}
+                  initialViewDate={values.checkOut || todayIso}
                   disabled={isSubmitting}
+                  hasError={shouldShowError('checkIn')}
+                  ariaInvalid={shouldShowError('checkIn')}
                   required
-                  aria-invalid={shouldShowError('checkIn')}
-                  className={`min-h-[46px] sm:min-h-[38px] w-full appearance-none rounded-xl border bg-[#FAF9F6] px-3 sm:px-2.5 py-2 sm:py-1.5 text-base sm:text-xs text-[#1C1E1C] tabular-nums [&::-webkit-date-and-time-value]:text-left transition-colors focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1E4D3B]/15 ${
-                    shouldShowError('checkIn')
-                      ? 'border-[#C96B61] focus:border-[#B84A3E]'
-                      : 'border-[#DCD9D0] focus:border-[#1E4D3B]'
-                  }`}
                 />
                 {shouldShowError('checkIn') && (
                   <span className="text-xs text-[#9B3B31]">
@@ -798,21 +805,24 @@ export function ChatBookingFormCard({ onSubmitted }: ChatBookingFormCardProps) {
                 >
                   Check-out date <span className="text-[#9B3B31]">*</span>
                 </label>
-                <input
+                <CustomDatePicker
                   id={`${formUid}-checkout`}
-                  type="date"
-                  min={minCheckOut}
+                  size="sm"
+                  triggerSurface="canvas"
+                  align="right"
                   value={values.checkOut}
-                  onChange={(e) => updateField('checkOut', e.target.value)}
+                  min={minCheckOut}
+                  onChange={(nextVal) => updateField('checkOut', nextVal)}
                   onBlur={() => markTouched('checkOut')}
+                  placeholder="Check-out"
+                  rangeStart={values.checkIn}
+                  rangeEnd={values.checkOut}
+                  initialViewDate={values.checkIn || todayIso}
+                  quickStayBaseDate={values.checkIn || undefined}
                   disabled={isSubmitting}
+                  hasError={shouldShowError('checkOut')}
+                  ariaInvalid={shouldShowError('checkOut')}
                   required
-                  aria-invalid={shouldShowError('checkOut')}
-                  className={`min-h-[46px] sm:min-h-[38px] w-full appearance-none rounded-xl border bg-[#FAF9F6] px-3 sm:px-2.5 py-2 sm:py-1.5 text-base sm:text-xs text-[#1C1E1C] tabular-nums [&::-webkit-date-and-time-value]:text-left transition-colors focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1E4D3B]/15 ${
-                    shouldShowError('checkOut')
-                      ? 'border-[#C96B61] focus:border-[#B84A3E]'
-                      : 'border-[#DCD9D0] focus:border-[#1E4D3B]'
-                  }`}
                 />
                 {shouldShowError('checkOut') && (
                   <span className="text-xs text-[#9B3B31]">
@@ -895,27 +905,20 @@ export function ChatBookingFormCard({ onSubmitted }: ChatBookingFormCardProps) {
               >
                 Guest type <span className="text-[#9B3B31]">*</span>
               </label>
-              <select
+              <CustomDropdown
                 id={`${formUid}-guest-type`}
+                size="sm"
+                triggerSurface="canvas"
+                maxHeightClassName="max-h-[210px]"
                 value={values.guestType}
-                onChange={(e) => updateField('guestType', e.target.value)}
+                onChange={(val) => updateField('guestType', val)}
                 onBlur={() => markTouched('guestType')}
+                options={CHAT_GUEST_TYPE_OPTIONS}
+                placeholder="Select guest type..."
                 disabled={isSubmitting}
-                required
-                aria-invalid={shouldShowError('guestType')}
-                className={`min-h-[46px] sm:min-h-[38px] w-full rounded-xl border bg-[#FAF9F6] px-3 py-2 sm:py-1.5 text-base sm:text-xs text-[#1C1E1C] transition-colors focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1E4D3B]/15 ${
-                  shouldShowError('guestType')
-                    ? 'border-[#C96B61] focus:border-[#B84A3E]'
-                    : 'border-[#DCD9D0] focus:border-[#1E4D3B]'
-                }`}
-              >
-                <option value="">Select guest type...</option>
-                {CHAT_BOOKING_GUEST_TYPES.map((type) => (
-                  <option key={type} value={type}>
-                    {type}
-                  </option>
-                ))}
-              </select>
+                hasError={shouldShowError('guestType')}
+                ariaInvalid={shouldShowError('guestType')}
+              />
               {shouldShowError('guestType') && (
                 <span className="text-xs text-[#9B3B31]">
                   {errors.guestType}
