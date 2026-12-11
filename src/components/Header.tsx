@@ -9,7 +9,6 @@ const NAV_ITEMS = [
   { label: 'Home', to: '/' },
   { label: 'Residences', to: '/listings' },
   { label: 'How It Works', to: '/how-it-works' },
-  { label: 'Quote Request', to: '/quote' },
 ] as const;
 
 export function Header() {

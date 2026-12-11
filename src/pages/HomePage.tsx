@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  ArrowRight,
   ArrowUpRight,
   Building2,
 } from 'lucide-react';
@@ -12,7 +11,7 @@ import {
 } from 'motion/react';
 import { FaqSection } from '../components/FaqSection';
 import { HighlightsSection } from '../components/HighlightsSection';
-import { Reveal } from '../components/motion/Reveal';
+import { QuotingFlipSection } from '../components/QuotingFlipSection';
 import { ResidencesCarousel } from '../components/ResidencesCarousel';
 import { useIntro } from '../context/IntroContext';
 import { Link } from '../context/RouterContext';
@@ -22,7 +21,6 @@ import {
   EASE_SMOOTH,
   fadeUp,
   stagger,
-  VIEWPORT_ONCE,
 } from '../lib/motion';
 
 
@@ -232,116 +230,7 @@ export function HomePage() {
 
       <ResidencesCarousel />
 
-      <section
-        aria-labelledby="quoting-title"
-        className="border-t border-[#E7E4DC] bg-[#FAF9F6]"
-      >
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-9 px-4 py-12 sm:gap-16 sm:px-6 sm:py-24 lg:py-[104px]">
-          <Reveal className="flex flex-wrap items-end justify-between gap-5 sm:gap-8">
-            <div className="flex max-w-[640px] min-w-0 flex-1 basis-full sm:basis-[420px] flex-col gap-4 sm:gap-5">
-              <span className="text-[13px] font-semibold uppercase tracking-[0.12em] text-[#1F4D3F]">
-                Quoting
-              </span>
-              <h2
-                id="quoting-title"
-                className="font-display text-[clamp(1.65rem,5.5vw,2.25rem)] sm:text-[clamp(2.25rem,5vw,3.25rem)] font-semibold leading-[1.08] tracking-[-0.025em] text-[#14201C]"
-              >
-                How Cohostal quoting works
-              </h2>
-              <p className="text-base sm:text-[19px] leading-[1.6] text-[#4F5C57]">
-                Transparent monthly pricing, calculated by our quoting workflow
-                for every guest inquiry. Three steps from browsing to a quote
-                you can read line by line.
-              </p>
-            </div>
-
-            <Link
-              to="/how-it-works"
-              className="group/link inline-flex w-full sm:w-auto min-h-[44px] items-center justify-center gap-2.5 rounded-full border border-[#CFD8D3] bg-white px-[22px] py-3.5 text-base font-medium text-[#14201C] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#1F4D3F] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1F4D3F] whitespace-nowrap shrink-0"
-            >
-              <span>Read full stay guide</span>
-              <ArrowRight
-                className="h-[18px] w-[18px] transition-transform duration-200 group-hover/link:translate-x-1"
-                aria-hidden="true"
-              />
-            </Link>
-          </Reveal>
-
-          <motion.div
-            variants={stagger(0.12)}
-            initial="hidden"
-            whileInView="visible"
-            viewport={VIEWPORT_ONCE}
-            className="group/steps flex flex-wrap items-stretch gap-x-14 gap-y-8 px-0 sm:gap-y-10 sm:px-[14px]"
-          >
-            {[
-              {
-                number: '01',
-                title: 'Explore residences',
-                text: 'Compare floorplans, neighborhoods, workspaces and layouts across our eight furnished properties.',
-                done: false,
-              },
-              {
-                number: '02',
-                title: 'Submit stay dates',
-                text: 'Select your residence, enter check-in and check-out dates, and share your stay purpose so we can prepare your quote.',
-                done: false,
-              },
-              {
-                number: '03',
-                title: 'Check your inbox for the quote',
-                text: 'We email you the monthly rate, cleaning fee, deposit and estimated total in USD. Check your inbox.',
-                done: true,
-              },
-            ].map((step) => (
-              <motion.article
-                key={step.number}
-                variants={fadeUp(prefersReducedMotion, {
-                  distance: 32,
-                  duration: 0.75,
-                })}
-                className="group/step flex min-w-0 flex-1 basis-full sm:basis-[300px] lg:basis-[320px] flex-col"
-              >
-                <div className="flex flex-1 flex-col will-change-transform transition-[transform,filter,opacity] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/steps:opacity-70 group-hover/step:!opacity-100 group-hover/step:[transform:translateY(-8px)] group-focus-within/step:!opacity-100 group-focus-within/step:[transform:translateY(-8px)] group-hover/step:drop-shadow-[0_20px_24px_rgba(20,32,28,0.14)] group-focus-within/step:drop-shadow-[0_20px_24px_rgba(20,32,28,0.14)] motion-reduce:transition-none motion-reduce:group-hover/step:[transform:none] motion-reduce:group-hover/steps:opacity-100">
-                  {/* House roof: pitched gable with the step number inside */}
-                  <div className="relative z-[1] mx-0 sm:-mx-[14px] -mb-px h-[68px] sm:h-[76px]">
-                    <svg
-                      viewBox="0 0 100 100"
-                      preserveAspectRatio="none"
-                      aria-hidden="true"
-                      className="absolute inset-0 h-full w-full overflow-visible"
-                    >
-                      <polygon
-                        points="0,100 50,3 100,100"
-                        className="fill-white stroke-[#E4E1D6] stroke-[1] [stroke-linejoin:round] [vector-effect:non-scaling-stroke] transition-colors duration-[320ms] ease-out group-hover/step:stroke-[#1F4D3F] motion-reduce:transition-none"
-                      />
-                    </svg>
-                    <div
-                      className={`absolute bottom-[8px] sm:bottom-[10px] left-1/2 flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-[#1F4D3F] font-display text-[15px] font-semibold tabular-nums [transform:translateX(-50%)_scale(1)] transition-[background-color,color,transform] duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/step:[transform:translateX(-50%)_scale(1.1)] motion-reduce:transition-none motion-reduce:group-hover/step:[transform:translateX(-50%)_scale(1)] ${
-                        step.done
-                          ? 'bg-[#1F4D3F] text-white'
-                          : 'bg-white text-[#1F4D3F] group-hover/step:bg-[#1F4D3F] group-hover/step:text-white'
-                      }`}
-                    >
-                      {step.number}
-                    </div>
-                  </div>
-
-                  {/* House walls */}
-                  <div className="flex flex-1 flex-col gap-3 rounded-b-[24px] border border-t-0 border-[#E4E1D6] bg-white px-5 pt-7 pb-8 sm:px-8 sm:pt-9 sm:pb-11 transition-colors duration-[320ms] ease-out group-hover/step:border-[#1F4D3F] motion-reduce:transition-none">
-                    <h3 className="font-display text-xl sm:text-2xl font-semibold tracking-[-0.015em] text-[#14201C] transition-colors duration-[320ms] ease-out group-hover/step:text-[#1F4D3F] motion-reduce:transition-none">
-                      {step.title}
-                    </h3>
-                    <p className="text-base leading-[1.65] text-[#4F5C57]">
-                      {step.text}
-                    </p>
-                  </div>
-                </div>
-              </motion.article>
-            ))}
-          </motion.div>
-        </div>
-      </section>
+      <QuotingFlipSection />
 
       <FaqSection />
     </div>
