@@ -71,7 +71,7 @@ export function ListingsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-[1160px] px-4 pt-8 pb-14 sm:px-8 sm:pt-16 sm:pb-24">
+    <div className="page-container pt-8 pb-14 sm:pt-16 sm:pb-24">
       <Reveal immediate distance={18} duration={0.5}>
         <div className="flex flex-col justify-between gap-6 border-b border-[#E7E4DC] pb-8 md:flex-row md:items-end">
           <div className="max-w-2xl">
@@ -104,12 +104,12 @@ export function ListingsPage() {
       </Reveal>
 
       <Reveal immediate delay={0.08} distance={16} duration={0.5}>
-        <div className="mt-6 sm:mt-8 flex flex-col gap-3.5 rounded-2xl border border-[#E7E4DC] bg-white p-3.5 shadow-[var(--shadow-card)] sm:p-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="relative min-w-0">
+        <div className="mt-6 sm:mt-8 flex flex-col gap-3.5 sm:rounded-2xl sm:border sm:border-[#E7E4DC] sm:bg-white sm:p-4 sm:shadow-[var(--shadow-card)] lg:flex-row lg:items-center lg:justify-between">
+          <div className="relative min-w-0 -mx-[max(var(--gutter),env(safe-area-inset-left))] sm:mx-0">
             <div
               role="group"
               aria-label="Filter by bedrooms"
-              className="flex flex-nowrap overflow-x-auto no-scrollbar snap-x snap-mandatory items-center gap-1 rounded-xl border border-[#ECEAE4] bg-[#FAF9F6] p-1 pr-6 sm:pr-1 sm:inline-flex sm:flex-wrap sm:overflow-visible"
+              className="flex flex-nowrap overflow-x-auto no-scrollbar snap-x snap-mandatory scroll-pl-[max(var(--gutter),env(safe-area-inset-left))] items-center gap-1 border-y border-[#ECEAE4] bg-[#FAF9F6] px-[max(var(--gutter),env(safe-area-inset-left))] py-1 sm:inline-flex sm:flex-wrap sm:overflow-visible sm:scroll-pl-0 sm:rounded-xl sm:border sm:p-1"
             >
               {BEDROOM_FILTERS.map((option) => {
                 const active = bedroomFilter === option;
@@ -132,11 +132,11 @@ export function ListingsPage() {
             </div>
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-y-px right-px w-6 rounded-r-xl bg-gradient-to-l from-[#FAF9F6] to-transparent sm:hidden"
+              className="pointer-events-none absolute inset-y-px right-0 w-6 bg-gradient-to-l from-[#FAF9F6] to-transparent sm:hidden"
             />
           </div>
 
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="flex flex-col gap-3 rounded-2xl border border-[#E7E4DC] bg-white p-3.5 shadow-[var(--shadow-card)] sm:flex-row sm:items-center sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none">
             <div className="relative">
               <Search
                 aria-hidden="true"

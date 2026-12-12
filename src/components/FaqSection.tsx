@@ -55,7 +55,7 @@ export function FaqSection() {
       aria-labelledby="home-faq-title"
       className="border-t border-[#E7E4DC] bg-[#FAF9F6] text-[#14201C]"
     >
-      <div className="mx-auto flex max-w-[1200px] flex-wrap items-start gap-x-20 gap-y-8 px-4 py-12 sm:gap-y-12 sm:px-6 sm:py-24 lg:py-[104px]">
+      <div className="page-container flex flex-wrap items-start gap-x-20 gap-y-8 py-12 sm:gap-y-12 sm:py-24 lg:py-[104px]">
         <motion.div
           initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
           animate={
@@ -153,7 +153,7 @@ export function FaqSection() {
                   }`}
                 >
                   <div className="min-h-0 overflow-hidden">
-                    <p className="pb-6 sm:pb-7 pr-0 text-base sm:text-[16.5px] leading-[1.7] text-[#4F5C57] sm:pr-[60px]">
+                    <p className="max-w-[65ch] pb-6 sm:pb-7 pr-0 text-base sm:text-[16.5px] leading-[1.7] text-[#4F5C57] sm:pr-[60px]">
                       {faq.answer}
                     </p>
                   </div>

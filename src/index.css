@@ -18,6 +18,26 @@
 
 :root {
   --mobile-bottom-bar-offset: 0px;
+  --gutter: 1.25rem;
+  --content-max: 1280px;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --gutter: 2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --gutter: 3rem;
+  }
+}
+
+@media (min-width: 1536px) {
+  :root {
+    --gutter: 4rem;
+  }
 }
 
 @media (max-width: 1023px) {
@@ -72,6 +92,14 @@
       scroll-behavior: auto;
     }
   }
+}
+
+.page-container {
+  width: 100%;
+  max-width: calc(var(--content-max) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-left: max(var(--gutter), env(safe-area-inset-left));
+  padding-right: max(var(--gutter), env(safe-area-inset-right));
 }
 
 .no-scrollbar {

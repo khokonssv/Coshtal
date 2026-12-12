@@ -96,7 +96,7 @@ export function Header() {
               : 'border-b border-[#E7E4DC]/80 bg-[#FAF9F6]/90 backdrop-blur-md'
         }`}
       >
-        <div className="mx-auto max-w-[1280px] pl-[max(0.875rem,env(safe-area-inset-left))] pr-[max(0.875rem,env(safe-area-inset-right))] sm:px-6">
+        <div className="page-container">
           <div className="flex items-center justify-between gap-2 md:items-stretch">
             {/* Zone 1: Brand Wordmark Wing */}
             <div
@@ -254,9 +254,9 @@ export function Header() {
                 duration: prefersReducedMotion ? 0.12 : 0.2,
                 ease: EASE_SMOOTH,
               }}
-              className="max-h-[calc(100dvh-69px)] overflow-y-auto overscroll-contain border-t border-[#E7E4DC] bg-[#FAF9F6] pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] py-4 shadow-[0_12px_32px_rgba(28,30,28,0.12)] md:hidden"
+              className="max-h-[calc(100dvh-69px)] overflow-y-auto overscroll-contain border-t border-[#E7E4DC] bg-[#FAF9F6] py-4 shadow-[0_12px_32px_rgba(28,30,28,0.12)] md:hidden"
             >
-              <div className="flex flex-col gap-1.5">
+              <div className="page-container flex flex-col gap-1.5">
                 {NAV_ITEMS.map((item) => {
                   const active = isActivePath(item.to);
                   return (

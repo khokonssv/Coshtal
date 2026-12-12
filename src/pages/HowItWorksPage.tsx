@@ -103,7 +103,7 @@ export function HowItWorksPage() {
     <div className="bg-[#FAF9F6] text-[#14201C]">
       {/* HERO */}
       <section className="pt-9 pb-10 sm:pt-16 sm:pb-14 md:pt-24 md:pb-[72px]">
-        <div className="mx-auto flex max-w-[1280px] flex-wrap items-end justify-between gap-8 sm:gap-12 px-4 sm:px-8">
+        <div className="page-container flex flex-wrap items-end justify-between gap-8 sm:gap-12">
           <Reveal
             immediate
             distance={24}
@@ -178,7 +178,7 @@ export function HowItWorksPage() {
 
       {/* STEPS (HOUSES) */}
       <section className="border-y border-[#E4E1D6] bg-[#F3F1EA] py-12 sm:pt-[72px] sm:pb-[104px]">
-        <div className="mx-auto max-w-[1280px] px-4 sm:px-8">
+        <div className="page-container">
           <div className="mb-8 sm:mb-14 flex max-w-[640px] flex-col gap-3 sm:gap-3.5">
             <span className="text-[13px] font-semibold uppercase tracking-[0.14em] text-[#1F4D3F]">
               The process
@@ -251,7 +251,7 @@ export function HowItWorksPage() {
 
       {/* USE CASES */}
       <section className="py-12 sm:py-[112px]">
-        <div className="mx-auto max-w-[1280px] px-4 sm:px-8">
+        <div className="page-container">
           <div className="mb-8 sm:mb-12 flex max-w-[640px] flex-col gap-3 sm:gap-3.5">
             <span className="text-[13px] font-semibold uppercase tracking-[0.14em] text-[#1F4D3F]">
               Who it is for
@@ -299,7 +299,7 @@ export function HowItWorksPage() {
 
       {/* FAQ */}
       <section className="pt-4 pb-12 sm:pt-6 sm:pb-[112px]">
-        <div className="mx-auto flex max-w-[1280px] flex-wrap items-start gap-x-24 gap-y-8 sm:gap-y-12 px-4 sm:px-8">
+        <div className="page-container flex flex-wrap items-start gap-x-24 gap-y-8 sm:gap-y-12">
           <div className="flex max-w-[380px] min-w-0 flex-1 basis-full md:basis-[280px] flex-col gap-3 sm:gap-3.5">
             <span className="text-[13px] font-semibold uppercase tracking-[0.14em] text-[#1F4D3F]">
               FAQ
@@ -353,7 +353,7 @@ export function HowItWorksPage() {
                     }`}
                   >
                     <div className="min-h-0 overflow-hidden">
-                      <p className="pb-6 sm:pb-7 pr-0 text-base sm:text-[16.5px] leading-[1.7] text-[#4F5C57] sm:pr-[60px]">
+                      <p className="max-w-[65ch] pb-6 sm:pb-7 pr-0 text-base sm:text-[16.5px] leading-[1.7] text-[#4F5C57] sm:pr-[60px]">
                         {faq.answer}
                       </p>
                     </div>
@@ -367,7 +367,7 @@ export function HowItWorksPage() {
 
       {/* CTA */}
       <section className="pb-12 sm:pb-[112px]">
-        <div className="mx-auto max-w-[1280px] px-4 sm:px-8">
+        <div className="page-container">
           <div className="relative flex flex-wrap items-center justify-between gap-7 sm:gap-10 overflow-hidden rounded-[22px] bg-[#1F4D3F] px-6 py-9 text-white sm:rounded-[32px] sm:px-16 sm:py-[72px]">
             <svg
               viewBox="0 0 200 200"

@@ -176,9 +176,9 @@ export function HighlightsSection() {
       ref={sectionRef}
       id="highlights"
       aria-labelledby="highlights-title"
-      className="bg-[#FAF9F6] px-5 pt-10 pb-[72px] text-[#14201C] sm:px-8 sm:pt-16 sm:pb-[104px]"
+      className="bg-[#FAF9F6] pt-10 pb-[72px] text-[#14201C] sm:pt-16 sm:pb-[104px]"
     >
-      <div className="mx-auto flex max-w-[1280px] flex-col gap-10 sm:gap-14">
+      <div className="page-container flex flex-col gap-10 sm:gap-14">
         {/* Header */}
         <div className="flex flex-col gap-7">
           <motion.div

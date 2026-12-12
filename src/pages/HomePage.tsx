@@ -11,7 +11,7 @@ import {
 } from 'motion/react';
 import { FaqSection } from '../components/FaqSection';
 import { HighlightsSection } from '../components/HighlightsSection';
-import { QuotingFlipSection } from '../components/QuotingFlipSection';
+import { QuotingArcSection } from '../components/QuotingArcSection';
 import { ResidencesCarousel } from '../components/ResidencesCarousel';
 import { useIntro } from '../context/IntroContext';
 import { Link } from '../context/RouterContext';
@@ -66,7 +66,7 @@ export function HomePage() {
 
   return (
     <div>
-      <section className="mx-auto max-w-[1280px] px-4 pt-3 pb-4 sm:px-6 sm:pt-4 md:pt-0 md:-mt-[74px] sm:pb-6">
+      <section className="page-container pt-3 pb-4 sm:pt-4 md:pt-0 md:-mt-[74px] sm:pb-6">
         <div
           ref={heroImageRef}
           className="relative flex min-h-[440px] sm:min-h-[580px] lg:min-h-[650px] items-center overflow-hidden rounded-[22px] sm:rounded-[26px] bg-[#EFECE5] shadow-[var(--shadow-card)]"
@@ -230,7 +230,7 @@ export function HomePage() {
 
       <ResidencesCarousel />
 
-      <QuotingFlipSection />
+      <QuotingArcSection />
 
       <FaqSection />
     </div>

@@ -1,49 +1,80 @@
 import { type KeyboardEvent, type PointerEvent, useRef, useState } from 'react';
-import { Calendar, Check, Mail } from 'lucide-react';
 import { motion, useInView, useReducedMotion } from 'motion/react';
 import { Link } from '../context/RouterContext';
 
-const RISE_EASE = [0.2, 0.7, 0.2, 1] as const;
-const BLOB_EASE = [0.65, 0, 0.2, 1] as const;
+const FLIP_EASE = [0.2, 0.7, 0.2, 1] as const;
 
-interface QuotingStepCard {
+interface FlipCardConfig {
   num: string;
+  label: string;
   title: string;
   description: string;
-  caption: string;
+  backEyebrow: string;
   delay: number;
 }
 
-const QUOTING_CARDS: readonly QuotingStepCard[] = [
+const FLIP_CARDS: readonly FlipCardConfig[] = [
   {
     num: '01',
+    label: 'Step 01',
     title: 'Explore residences',
     description:
       'Compare floorplans, neighborhoods, workspaces and layouts across our eight furnished properties.',
-    caption: 'Eight furnished residences to compare',
+    backEyebrow: 'Browse by',
     delay: 0.1,
   },
   {
     num: '02',
+    label: 'Step 02',
     title: 'Submit stay dates',
     description:
       'Select your residence, enter check-in and check-out dates, and share your stay purpose so we can prepare your quote.',
-    caption: 'Takes about a minute',
+    backEyebrow: 'Your request',
     delay: 0.22,
   },
   {
     num: '03',
+    label: 'Step 03',
     title: 'Check your inbox for the quote',
     description:
       'We email you the monthly rate, cleaning fee, deposit and estimated total in USD. Check your inbox.',
-    caption: 'Sent to your inbox, not live',
+    backEyebrow: 'Quote by email',
     delay: 0.34,
   },
 ];
 
+function FlipHintIcon({ reduced }: { reduced: boolean }) {
+  return (
+    <motion.svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      animate={reduced ? undefined : { rotate: [0, 180, 0] }}
+      transition={
+        reduced
+          ? undefined
+          : {
+              duration: 3.2,
+              repeat: Infinity,
+              ease: 'easeInOut',
+            }
+      }
+      className="shrink-0"
+    >
+      <path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5" />
+    </motion.svg>
+  );
+}
+
 export function QuotingFlipSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
-  const isInView = useInView(sectionRef, { once: true, amount: 0.22 });
+  const isInView = useInView(sectionRef, { once: true, amount: 0.2 });
   const prefersReducedMotion = Boolean(useReducedMotion());
 
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
@@ -52,7 +83,7 @@ export function QuotingFlipSection() {
 
   const show = isInView || prefersReducedMotion;
 
-  function isCardActive(index: number): boolean {
+  function isCardFlipped(index: number): boolean {
     return (
       hoveredIndex === index || focusedIndex === index || tappedIndex === index
     );
@@ -91,14 +122,14 @@ export function QuotingFlipSection() {
       aria-labelledby="quoting-title"
       className="border-t border-[#E4E1D6] bg-[#FAF9F6] text-[#14201C]"
     >
-      <div className="mx-auto flex max-w-[1280px] flex-col gap-10 px-5 py-14 sm:gap-14 sm:px-7 sm:py-[72px] lg:px-8 lg:py-[104px]">
+      <div className="page-container flex flex-col gap-10 py-14 sm:gap-14 sm:py-[72px] lg:py-[104px]">
         {/* Header Row */}
         <motion.div
           initial={prefersReducedMotion ? false : { opacity: 0, y: 32 }}
           animate={show ? { opacity: 1, y: 0 } : { opacity: 0, y: 32 }}
           transition={{
             duration: prefersReducedMotion ? 0.14 : 0.8,
-            ease: RISE_EASE,
+            ease: FLIP_EASE,
           }}
           className="flex flex-wrap items-end justify-between gap-x-12 gap-y-6"
         >
@@ -113,8 +144,8 @@ export function QuotingFlipSection() {
               How Cohostal quoting works
             </h2>
             <p className="text-[16.5px] sm:text-[19px] leading-[1.6] text-[#4F5C57]">
-              Transparent monthly pricing for every guest inquiry. Hover or tap
-              a card to see what each step looks like.
+              Transparent monthly pricing for every guest inquiry. Hover or
+              tap a card to see what each step looks like.
             </p>
           </div>
 
@@ -126,10 +157,10 @@ export function QuotingFlipSection() {
           </Link>
         </motion.div>
 
-        {/* Radial-Reveal Preview Cards */}
-        <div className="mx-auto grid w-full max-w-[480px] grid-cols-1 gap-7 lg:max-w-none lg:grid-cols-3">
-          {QUOTING_CARDS.map((card, index) => {
-            const active = isCardActive(index);
+        {/* 3D Flip Card Grid */}
+        <div className="mx-auto grid w-full max-w-[480px] grid-cols-1 gap-7 [perspective:1400px] lg:max-w-none lg:grid-cols-3">
+          {FLIP_CARDS.map((card, index) => {
+            const flipped = isCardFlipped(index);
 
             return (
               <motion.div
@@ -139,14 +170,14 @@ export function QuotingFlipSection() {
                 transition={{
                   duration: prefersReducedMotion ? 0.14 : 0.8,
                   delay: prefersReducedMotion ? 0 : card.delay,
-                  ease: RISE_EASE,
+                  ease: FLIP_EASE,
                 }}
               >
                 <div
                   role="button"
                   tabIndex={0}
-                  aria-pressed={active}
-                  aria-label={`Step ${card.num}: ${card.title}. Preview details.`}
+                  aria-pressed={flipped}
+                  aria-label={`${card.label}: ${card.title}. Flip to preview details.`}
                   onPointerEnter={(e) => handlePointerEnter(index, e)}
                   onPointerLeave={(e) => handlePointerLeave(index, e)}
                   onFocus={() => setFocusedIndex(index)}
@@ -155,143 +186,117 @@ export function QuotingFlipSection() {
                   }
                   onClick={() => handleCardClick(index)}
                   onKeyDown={(e) => handleCardKeyDown(index, e)}
-                  className={`relative h-[360px] lg:h-[380px] overflow-hidden rounded-[28px] border bg-white outline-none cursor-pointer [mask-image:radial-gradient(white,black)] transition-[box-shadow,border-color] duration-500 focus-visible:ring-3 focus-visible:ring-[#1F4D3F] ${
-                    active
-                      ? 'border-[#BFD3C8] shadow-[0_26px_50px_rgba(20,32,28,0.12)]'
-                      : 'border-[#E4E1D6] shadow-none'
-                  }`}
+                  className="group relative h-[356px] sm:h-[364px] lg:h-[396px] cursor-pointer outline-none"
                 >
-                  {/* Expanding radial sage blob */}
-                  <motion.span
-                    aria-hidden="true"
-                    animate={{ scale: active ? 6.4 : 1 }}
-                    transition={{
-                      duration: prefersReducedMotion ? 0.1 : 1,
-                      ease: BLOB_EASE,
-                    }}
-                    className="pointer-events-none absolute -top-[100px] -right-[100px] h-[240px] w-[240px] rounded-full bg-[#DCE9E2]"
-                  />
-
-                  {/* Front face */}
                   <motion.div
                     animate={
                       prefersReducedMotion
-                        ? { opacity: active ? 0 : 1 }
-                        : { opacity: active ? 0 : 1, y: active ? -14 : 0 }
+                        ? undefined
+                        : { rotateY: flipped ? 180 : 0 }
                     }
                     transition={{
-                      duration: prefersReducedMotion ? 0.1 : 0.5,
-                      ease: RISE_EASE,
+                      duration: 0.8,
+                      ease: FLIP_EASE,
                     }}
-                    className="absolute inset-0 flex flex-col p-7 sm:p-8"
+                    style={{ transformStyle: 'preserve-3d' }}
+                    className="relative h-full w-full"
                   >
-                    <span
-                      aria-hidden="true"
-                      className="mb-auto font-display text-[84px] sm:text-[96px] font-bold leading-none tracking-[-0.04em] text-transparent [-webkit-text-stroke:1.5px_#1F4D3F] tabular-nums select-none"
-                    >
-                      {card.num}
-                    </span>
-
-                    <h3 className="mb-3 font-display text-[23px] sm:text-[26px] font-semibold leading-[1.15] tracking-[-0.02em] text-[#14201C]">
-                      {card.title}
-                    </h3>
-
-                    <p className="text-[15.5px] sm:text-base leading-[1.65] text-[#4F5C57]">
-                      {card.description}
-                    </p>
-                  </motion.div>
-
-                  {/* Back preview face */}
-                  <motion.div
-                    aria-hidden={!active}
-                    animate={{ opacity: active ? 1 : 0 }}
-                    transition={{
-                      duration: prefersReducedMotion ? 0.1 : active ? 0.5 : 0.3,
-                      delay: prefersReducedMotion ? 0 : active ? 0.35 : 0,
-                      ease: RISE_EASE,
-                    }}
-                    className="pointer-events-none absolute inset-0 z-[1] flex flex-col justify-between gap-4 px-7 pt-[26px] pb-7"
-                  >
-                    <div className="flex min-h-[32px] items-center justify-between text-[12.5px] font-semibold uppercase tracking-[0.14em] text-[#1F4D3F]">
-                      <span>Preview</span>
-                    </div>
-
-                    <motion.div
-                      animate={
-                        prefersReducedMotion ? undefined : { y: active ? 0 : 18 }
-                      }
-                      transition={{
-                        duration: prefersReducedMotion
-                          ? 0.1
-                          : active
-                            ? 0.7
-                            : 0.4,
-                        delay: prefersReducedMotion ? 0 : active ? 0.4 : 0,
-                        ease: RISE_EASE,
+                    {/* Front Face */}
+                    <div
+                      style={{
+                        backfaceVisibility: 'hidden',
+                        WebkitBackfaceVisibility: 'hidden',
                       }}
-                      className={`flex flex-col rounded-[18px] bg-white p-4 text-[#14201C] shadow-[0_14px_30px_rgba(20,32,28,0.1)] ${
-                        index === 1 ? 'gap-2' : 'gap-2.5'
+                      className={`absolute inset-0 flex flex-col overflow-hidden rounded-[28px] border border-[#E4E1D6] bg-white p-7 sm:p-8 shadow-[0_1px_0_rgba(20,32,28,0.03)] group-focus-visible:ring-3 group-focus-visible:ring-[#1F4D3F] transition-opacity duration-200 ${
+                        prefersReducedMotion && flipped
+                          ? 'pointer-events-none opacity-0'
+                          : 'opacity-100'
                       }`}
                     >
+                      <span
+                        aria-hidden="true"
+                        className="mb-auto font-display text-[78px] sm:text-[90px] lg:text-[96px] font-bold leading-none tracking-[-0.04em] text-transparent [-webkit-text-stroke:1.5px_#1F4D3F] tabular-nums select-none"
+                      >
+                        {card.num}
+                      </span>
+
+                      <span className="mb-2.5 text-[13px] font-semibold uppercase tracking-[0.14em] text-[#1F4D3F]">
+                        {card.label}
+                      </span>
+
+                      <h3 className="mb-3 font-display text-[23px] sm:text-[26px] font-semibold leading-[1.15] tracking-[-0.02em] text-[#14201C]">
+                        {card.title}
+                      </h3>
+
+                      <p className="text-[15.5px] sm:text-base leading-[1.6] text-[#4F5C57]">
+                        {card.description}
+                      </p>
+
+                      <span className="mt-4 sm:mt-5 flex items-center gap-2 text-[13.5px] font-medium text-[#1F4D3F]">
+                        <FlipHintIcon reduced={prefersReducedMotion} />
+                        <span>Flip to preview</span>
+                      </span>
+                    </div>
+
+                    {/* Back Face */}
+                    <div
+                      style={{
+                        backfaceVisibility: 'hidden',
+                        WebkitBackfaceVisibility: 'hidden',
+                        transform: prefersReducedMotion
+                          ? undefined
+                          : 'rotateY(180deg)',
+                      }}
+                      className={`absolute inset-0 flex flex-col justify-center gap-3.5 overflow-hidden rounded-[28px] bg-[#1F4D3F] p-7 sm:p-8 text-white group-focus-visible:ring-3 group-focus-visible:ring-[#1F4D3F] group-focus-visible:ring-offset-2 transition-opacity duration-200 ${
+                        prefersReducedMotion && !flipped
+                          ? 'pointer-events-none opacity-0'
+                          : 'opacity-100'
+                      }`}
+                    >
+                      <span className="text-[13px] font-semibold uppercase tracking-[0.14em] text-[#CFE0D8]">
+                        {card.backEyebrow}
+                      </span>
+
                       {index === 0 && (
-                        <>
-                          <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#4F5C57]">
-                            Browse by
-                          </span>
-                          <div className="flex flex-wrap gap-1.5">
-                            {[
-                              'Floorplans',
-                              'Neighborhoods',
-                              'Workspaces',
-                              'Layouts',
-                            ].map((tag) => (
-                              <span
-                                key={tag}
-                                className="inline-flex items-center gap-1.5 rounded-full bg-[#EAF0EC] py-1.5 pr-[11px] pl-[9px] text-[13px] font-medium text-[#1F4D3F]"
-                              >
-                                <Check
-                                  className="h-[13px] w-[13px] stroke-[3]"
-                                  aria-hidden="true"
-                                />
-                                <span>{tag}</span>
-                              </span>
-                            ))}
-                          </div>
-                        </>
+                        <div className="flex flex-wrap gap-2">
+                          {[
+                            'Floorplans',
+                            'Neighborhoods',
+                            'Workspaces',
+                            'Layouts',
+                          ].map((chip) => (
+                            <span
+                              key={chip}
+                              className="inline-block rounded-full border border-white/30 bg-white/14 px-[13px] py-[7px] text-[13.5px] font-medium text-white"
+                            >
+                              {chip}
+                            </span>
+                          ))}
+                        </div>
                       )}
 
                       {index === 1 && (
-                        <>
-                          <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#4F5C57]">
-                            Your request
-                          </span>
-                          <div className="flex gap-2">
-                            <div className="relative flex-1 rounded-[12px] bg-[#F3F1EA] px-[13px] py-[9px] text-[#14201C]">
+                        <div className="flex flex-col gap-3">
+                          <div className="flex gap-2.5">
+                            <div className="flex-1 rounded-[12px] bg-white px-3.5 py-2.5 text-[#14201C]">
                               <span className="block text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#4F5C57]">
                                 Check-in
                               </span>
                               <span className="mt-0.5 block text-[15px] font-medium">
                                 Select date
                               </span>
-                              <Calendar
-                                className="absolute top-[11px] right-[11px] h-4 w-4 text-[#1F4D3F]"
-                                aria-hidden="true"
-                              />
                             </div>
-                            <div className="relative flex-1 rounded-[12px] bg-[#F3F1EA] px-[13px] py-[9px] text-[#14201C]">
+                            <div className="flex-1 rounded-[12px] bg-white px-3.5 py-2.5 text-[#14201C]">
                               <span className="block text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#4F5C57]">
                                 Check-out
                               </span>
                               <span className="mt-0.5 block text-[15px] font-medium">
                                 Select date
                               </span>
-                              <Calendar
-                                className="absolute top-[11px] right-[11px] h-4 w-4 text-[#1F4D3F]"
-                                aria-hidden="true"
-                              />
                             </div>
                           </div>
-                          <div className="rounded-[12px] bg-[#F3F1EA] px-[13px] py-[9px] text-[#14201C]">
+
+                          <div className="rounded-[12px] bg-white px-3.5 py-2.5 text-[#14201C]">
                             <span className="block text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#4F5C57]">
                               Stay purpose
                             </span>
@@ -299,20 +304,11 @@ export function QuotingFlipSection() {
                               Tell us why you visit
                             </span>
                           </div>
-                        </>
+                        </div>
                       )}
 
                       {index === 2 && (
-                        <>
-                          <div className="mb-0.5 flex items-center gap-2.5 border-b border-[#E4E1D6] pb-2 text-[#1F4D3F]">
-                            <Mail className="h-[18px] w-[18px]" aria-hidden="true" />
-                            <div className="flex flex-col text-[14px] font-semibold leading-[1.2] text-[#14201C]">
-                              <span>Cohostal</span>
-                              <small className="text-[12px] font-normal text-[#4F5C57]">
-                                Your itemized quote
-                              </small>
-                            </div>
-                          </div>
+                        <div className="rounded-[14px] bg-white px-4 py-3.5 text-[#14201C]">
                           <div className="flex items-center justify-between py-[3px] text-sm text-[#4F5C57]">
                             <span>Monthly rate</span>
                             <span className="font-medium text-[#14201C] tabular-nums">
@@ -331,19 +327,15 @@ export function QuotingFlipSection() {
                               $X,XXX
                             </span>
                           </div>
-                          <div className="mt-1 flex items-center justify-between border-t border-[#CFD8D3] pt-[9px] text-sm font-semibold text-[#14201C]">
+                          <div className="mt-[5px] flex items-center justify-between border-t border-[#CFD8D3] pt-[9px] text-sm font-semibold text-[#14201C]">
                             <span>Est. total (USD)</span>
                             <span className="font-semibold text-[#14201C] tabular-nums">
                               $X,XXX
                             </span>
                           </div>
-                        </>
+                        </div>
                       )}
-                    </motion.div>
-
-                    <p className="text-center text-[14.5px] text-[#2F5A4A]">
-                      {card.caption}
-                    </p>
+                    </div>
                   </motion.div>
                 </div>
               </motion.div>

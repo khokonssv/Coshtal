@@ -176,7 +176,7 @@ export function ResidencesCarousel() {
       className="border-t border-[#E7E4DC] bg-white/75"
     >
       <div
-        className="mx-auto max-w-[1160px] px-4 py-12 sm:px-8 sm:py-24"
+        className="page-container py-12 sm:py-24"
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
         onFocusCapture={() => setIsPaused(true)}

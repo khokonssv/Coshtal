@@ -432,7 +432,7 @@ export function ChatWidget() {
               ease: EASE_SMOOTH,
             }}
             style={{ transformOrigin: 'bottom right' }}
-            className={`fixed inset-x-0 top-[var(--chat-vv-top,0px)] z-50 flex h-[var(--chat-vv-height,100dvh)] w-full flex-col overflow-hidden bg-[#FAF9F6] transition-[width,height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:inset-auto sm:bottom-[84px] sm:right-6 sm:rounded-[24px] sm:border sm:border-[#DCD9D0] sm:shadow-[0_24px_60px_-12px_rgba(20,32,28,0.22),0_4px_16px_rgba(20,32,28,0.06)] will-change-[transform,opacity] ${
+            className={`fixed inset-x-0 top-[var(--chat-vv-top,0px)] z-50 flex h-[var(--chat-vv-height,100dvh)] w-full flex-col overflow-hidden bg-[#FAF9F6] transition-[width,height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:inset-auto sm:bottom-[84px] sm:right-[max(var(--gutter),env(safe-area-inset-right))] sm:rounded-[24px] sm:border sm:border-[#DCD9D0] sm:shadow-[0_24px_60px_-12px_rgba(20,32,28,0.22),0_4px_16px_rgba(20,32,28,0.06)] will-change-[transform,opacity] ${
               isExpanded
                 ? 'sm:h-[min(680px,calc(100dvh-104px))] sm:w-[420px]'
                 : 'sm:h-[min(580px,calc(100dvh-104px))] sm:w-[380px]'
@@ -715,7 +715,7 @@ export function ChatWidget() {
         aria-label={
           isOpen ? 'Close Cohostal Guest Support' : 'Open Cohostal Guest Support'
         }
-        className={`group/launcher fixed bottom-[calc(1rem+env(safe-area-inset-bottom)+var(--mobile-bottom-bar-offset,0px))] right-[max(1rem,env(safe-area-inset-right))] sm:bottom-[calc(1rem+var(--mobile-bottom-bar-offset,0px))] sm:right-6 z-50 inline-flex h-14 w-14 items-center justify-center rounded-full border border-white/15 bg-[#1E4D3B] text-white shadow-[0_14px_34px_-6px_rgba(20,32,28,0.34),0_4px_12px_rgba(20,32,28,0.12)] transition-[transform,background-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:scale-[1.04] hover:bg-[#163B2D] hover:shadow-[0_18px_40px_-6px_rgba(20,32,28,0.38)] active:scale-[0.96] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] focus-visible:ring-offset-4 focus-visible:ring-offset-[#FAF9F6] cursor-pointer motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${
+        className={`group/launcher fixed bottom-[calc(1rem+env(safe-area-inset-bottom)+var(--mobile-bottom-bar-offset,0px))] right-[max(var(--gutter),env(safe-area-inset-right))] sm:bottom-[calc(1rem+var(--mobile-bottom-bar-offset,0px))] z-50 inline-flex h-14 w-14 items-center justify-center rounded-full border border-white/15 bg-[#1E4D3B] text-white shadow-[0_14px_34px_-6px_rgba(20,32,28,0.34),0_4px_12px_rgba(20,32,28,0.12)] transition-[transform,background-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:scale-[1.04] hover:bg-[#163B2D] hover:shadow-[0_18px_40px_-6px_rgba(20,32,28,0.38)] active:scale-[0.96] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] focus-visible:ring-offset-4 focus-visible:ring-offset-[#FAF9F6] cursor-pointer motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${
           isOpen ? 'max-sm:hidden' : ''
         }`}
       >

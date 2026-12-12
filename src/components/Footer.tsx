@@ -49,8 +49,8 @@ export function Footer() {
         </svg>
       </div>
 
-      <div className="-mt-px bg-[#1F4D3F] px-5 pt-3 pb-[calc(5.25rem+env(safe-area-inset-bottom)+var(--mobile-bottom-bar-offset,0px))] md:px-8 md:pt-3 md:pb-[calc(1.25rem+env(safe-area-inset-bottom)+var(--mobile-bottom-bar-offset,0px))]">
-        <div className="mx-auto flex max-w-[1280px] flex-col gap-[18px]">
+      <div className="-mt-px bg-[#1F4D3F] pt-3 pb-[calc(5.25rem+env(safe-area-inset-bottom)+var(--mobile-bottom-bar-offset,0px))] md:pt-3 md:pb-[calc(1.25rem+env(safe-area-inset-bottom)+var(--mobile-bottom-bar-offset,0px))]">
+        <div className="page-container flex flex-col gap-[18px]">
           {/* Main row: brand, links, CTA */}
           <motion.div
             {...rowMotion(0)}

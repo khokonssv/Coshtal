@@ -43,9 +43,9 @@ export function ProcessCottagesSection() {
       ref={sectionRef}
       id="process"
       aria-labelledby="process-title"
-      className="border-y border-[#E4E1D6] bg-[#F3F1EA] px-5 py-16 text-[#14201C] sm:px-8 sm:pt-[88px] sm:pb-[104px]"
+      className="border-y border-[#E4E1D6] bg-[#F3F1EA] py-16 text-[#14201C] sm:pt-[88px] sm:pb-[104px]"
     >
-      <div className="mx-auto flex max-w-[1280px] flex-col gap-10">
+      <div className="page-container flex flex-col gap-10">
         <motion.div
           initial={prefersReducedMotion ? false : { opacity: 0, y: 32 }}
           animate={

@@ -76,7 +76,7 @@ export function PropertyDetailsPage({ slug }: PropertyDetailsPageProps) {
 
   if (!property) {
     return (
-      <div className="mx-auto max-w-[920px] px-5 py-20 text-center sm:px-8">
+      <div className="page-container py-20 text-center">
         <Reveal immediate distance={16} duration={0.45}>
           <div className="rounded-2xl border border-[#E7E4DC] bg-white px-6 py-14 shadow-[var(--shadow-card)]">
             <h1 className="font-display text-2xl font-semibold text-[#1C1E1C]">
@@ -217,7 +217,7 @@ export function PropertyDetailsPage({ slug }: PropertyDetailsPageProps) {
   }
 
   return (
-    <div className="mx-auto max-w-[1160px] px-4 pt-6 pb-[calc(7rem+env(safe-area-inset-bottom))] sm:px-8 sm:pt-12 lg:pb-20">
+    <div className="page-container pt-6 pb-[calc(7rem+env(safe-area-inset-bottom))] sm:pt-12 lg:pb-20">
       <Reveal immediate distance={12} duration={0.45}>
         <nav
           aria-label="Breadcrumb"
@@ -292,7 +292,7 @@ export function PropertyDetailsPage({ slug }: PropertyDetailsPageProps) {
             </p>
           </div>
 
-          <div className="flex overflow-x-auto no-scrollbar snap-x snap-mandatory gap-2.5 pb-1 lg:col-span-3 lg:grid lg:grid-cols-1 lg:gap-3 lg:overflow-visible lg:pb-0">
+          <div className="-mx-[max(var(--gutter),env(safe-area-inset-left))] flex overflow-x-auto no-scrollbar snap-x snap-mandatory scroll-pl-[max(var(--gutter),env(safe-area-inset-left))] gap-2.5 px-[max(var(--gutter),env(safe-area-inset-left))] pb-1 lg:mx-0 lg:scroll-pl-0 lg:px-0 lg:col-span-3 lg:grid lg:grid-cols-1 lg:gap-3 lg:overflow-visible lg:pb-0">
             {mediaSlots.map((slot, index) => {
               const isActive = index === selectedMediaIndex;
               return (
@@ -581,8 +581,8 @@ export function PropertyDetailsPage({ slug }: PropertyDetailsPageProps) {
       )}
 
       {/* Mobile sticky quote CTA bar */}
-      <div className="lg:hidden fixed inset-x-0 bottom-0 z-20 border-t border-[#E7E4DC] bg-[#FAF9F6]/95 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] backdrop-blur-md shadow-[0_-6px_24px_rgba(28,30,28,0.08)]">
-        <div className="mx-auto flex max-w-[1160px] items-center justify-between gap-2.5 sm:gap-3">
+      <div className="lg:hidden fixed inset-x-0 bottom-0 z-20 border-t border-[#E7E4DC] bg-[#FAF9F6]/95 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md shadow-[0_-6px_24px_rgba(28,30,28,0.08)]">
+        <div className="page-container flex items-center justify-between gap-2.5 sm:gap-3">
           <div className="min-w-0">
             <p className="truncate font-display text-sm font-semibold text-[#1C1E1C]">
               {property.shortLabel}

@@ -129,7 +129,7 @@ export function QuotePage() {
   return (
     <section
       id="quote-form"
-      className="mx-auto max-w-[920px] px-4 pt-8 pb-14 sm:px-8 sm:pt-16 sm:pb-24"
+      className="page-container pt-8 pb-14 sm:pt-16 sm:pb-24"
     >
       <Reveal immediate distance={16} duration={0.5}>
         <div className="mx-auto max-w-[640px] text-center mb-6 sm:mb-10">

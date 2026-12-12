@@ -37,7 +37,7 @@ function PageView({ pathname }: { pathname: string }) {
   }
 
   return (
-    <div className="mx-auto max-w-[920px] px-5 py-20 text-center sm:px-8">
+    <div className="page-container py-20 text-center">
       <div className="rounded-2xl border border-[#E7E4DC] bg-white px-6 py-14 shadow-[var(--shadow-card)]">
         <h1 className="font-display text-2xl font-semibold text-[#1C1E1C] sm:text-3xl">
           Page Not Found
