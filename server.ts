@@ -61,6 +61,16 @@ const GUEST_TYPE_TO_N8N: Record<GuestType, string> = {
 };
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_ALLOWED_PATTERN = /^\+?[\d\s().-]{7,25}$/;
+
+function isValidPhoneNumber(rawPhone: string): boolean {
+  const trimmed = rawPhone.trim();
+  if (!trimmed || !PHONE_ALLOWED_PATTERN.test(trimmed)) {
+    return false;
+  }
+  const digits = trimmed.replace(/\D/g, '');
+  return digits.length >= 7 && digits.length <= 15;
+}
 
 const VALID_CHAT_GUEST_TYPES: ReadonlySet<string> = new Set([
   'Travel nurse',
@@ -273,6 +283,7 @@ async function resolveInitialWaitingExecution(
             quote: {
               guestName: submitted.fullName.trim(),
               guestEmail: submitted.email.trim(),
+              guestPhone: submitted.phone.trim() || null,
               guestType:
                 GUEST_TYPE_TO_N8N[submitted.guestType as GuestType] ??
                 (submitted.guestType || null),
@@ -343,6 +354,7 @@ function validateInput(body: unknown): QuoteRequestInput | null {
   const fullName =
     typeof record.fullName === 'string' ? record.fullName.trim() : '';
   const email = typeof record.email === 'string' ? record.email.trim() : '';
+  const phone = typeof record.phone === 'string' ? record.phone.trim() : '';
   const guestType =
     typeof record.guestType === 'string' ? record.guestType.trim() : '';
   const propertyName =
@@ -357,6 +369,7 @@ function validateInput(body: unknown): QuoteRequestInput | null {
   if (checkOutDate <= checkInDate) return null;
   if (fullName.length < 2) return null;
   if (!EMAIL_PATTERN.test(email)) return null;
+  if (!isValidPhoneNumber(phone)) return null;
   if (!(guestType in GUEST_TYPE_TO_N8N)) return null;
 
   return {
@@ -366,6 +379,7 @@ function validateInput(body: unknown): QuoteRequestInput | null {
     checkOutDate,
     fullName,
     email,
+    phone,
     guestType: guestType as GuestType,
     notes,
   };
@@ -384,6 +398,7 @@ function buildSubmittedConfirmationQuote(
   return {
     guestName: input.fullName.trim(),
     guestEmail: input.email.trim(),
+    guestPhone: input.phone.trim() || null,
     guestType:
       GUEST_TYPE_TO_N8N[input.guestType as GuestType] ??
       (input.guestType || null),
@@ -436,11 +451,12 @@ async function startServer() {
       formData.append('field-2', input.checkOutDate);
       formData.append('field-3', input.fullName);
       formData.append('field-4', input.email);
+      formData.append('field-5', input.phone);
       formData.append(
-        'field-5',
+        'field-6',
         GUEST_TYPE_TO_N8N[input.guestType as GuestType] ?? 'Other'
       );
-      formData.append('field-6', combinedNotes);
+      formData.append('field-7', combinedNotes);
 
       const n8nRes = await fetch(N8N_ENDPOINT, {
         method: 'POST',
@@ -668,6 +684,15 @@ async function startServer() {
       body && typeof body.prospectEmail === 'string'
         ? body.prospectEmail.trim()
         : '';
+    const rawPhone =
+      body && typeof body.prospectPhone === 'string'
+        ? body.prospectPhone
+        : body && typeof body.phone === 'string'
+          ? body.phone
+          : body && typeof body.phoneNumber === 'string'
+            ? body.phoneNumber
+            : '';
+    const prospectPhone = rawPhone.trim();
     const guestType =
       body && typeof body.guestType === 'string' ? body.guestType.trim() : '';
     const notes =
@@ -688,6 +713,7 @@ async function startServer() {
       prospectName.length < 2 ||
       prospectName.length > 120 ||
       !EMAIL_PATTERN.test(prospectEmail) ||
+      !isValidPhoneNumber(prospectPhone) ||
       !VALID_CHAT_GUEST_TYPES.has(guestType)
     ) {
       res.status(400).json({
@@ -713,6 +739,7 @@ async function startServer() {
           checkOut,
           prospectName,
           prospectEmail,
+          prospectPhone,
           guestType,
           notes,
         }),

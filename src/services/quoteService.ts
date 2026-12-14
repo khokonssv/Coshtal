@@ -63,6 +63,7 @@ function buildN8nFormData(input: QuoteRequestInput): FormData {
   formData.append(N8N_FORM_FIELD_NAMES.checkOutDate, input.checkOutDate);
   formData.append(N8N_FORM_FIELD_NAMES.fullName, input.fullName.trim());
   formData.append(N8N_FORM_FIELD_NAMES.email, input.email.trim());
+  formData.append(N8N_FORM_FIELD_NAMES.phone, input.phone.trim());
   formData.append(N8N_FORM_FIELD_NAMES.guestType, mappedGuestType);
   formData.append(N8N_FORM_FIELD_NAMES.notes, combinedNotes);
 
@@ -193,6 +194,7 @@ async function resolveDirectWaitingExecution(
             quote: {
               guestName: submitted.fullName.trim(),
               guestEmail: submitted.email.trim(),
+              guestPhone: submitted.phone.trim() || null,
               guestType:
                 N8N_GUEST_TYPE_MAP[submitted.guestType as GuestType] ??
                 (submitted.guestType || null),
@@ -261,6 +263,7 @@ function buildSubmittedConfirmationQuote(
   return {
     guestName: input.fullName.trim(),
     guestEmail: input.email.trim(),
+    guestPhone: input.phone.trim() || null,
     guestType:
       N8N_GUEST_TYPE_MAP[input.guestType as GuestType] ??
       (input.guestType || null),
@@ -323,6 +326,7 @@ export async function submitQuoteRequest(
       checkOutDate: input.checkOutDate,
       fullName: input.fullName.trim(),
       email: input.email.trim(),
+      phone: input.phone.trim(),
       guestType: input.guestType,
       notes: input.notes.trim(),
     };

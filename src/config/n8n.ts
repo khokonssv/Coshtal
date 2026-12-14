@@ -34,8 +34,9 @@ export const N8N_FORM_FIELD_NAMES = {
   checkOutDate: 'field-2',
   fullName: 'field-3',
   email: 'field-4',
-  guestType: 'field-5',
-  notes: 'field-6',
+  phone: 'field-5',
+  guestType: 'field-6',
+  notes: 'field-7',
 } as const;
 
 export const N8N_GUEST_TYPE_MAP: Record<GuestType, string> = {

@@ -27,6 +27,16 @@ const GUEST_TYPE_TO_N8N = {
 };
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_ALLOWED_PATTERN = /^\+?[\d\s().-]{7,25}$/;
+
+function isValidPhoneNumber(rawPhone) {
+  const trimmed = rawPhone.trim();
+  if (!trimmed || !PHONE_ALLOWED_PATTERN.test(trimmed)) {
+    return false;
+  }
+  const digits = trimmed.replace(/\D/g, '');
+  return digits.length >= 7 && digits.length <= 15;
+}
 
 const JSON_HEADERS = {
   'Content-Type': 'application/json; charset=utf-8',
@@ -66,6 +76,7 @@ function validateInput(body) {
   const fullName =
     typeof body.fullName === 'string' ? body.fullName.trim() : '';
   const email = typeof body.email === 'string' ? body.email.trim() : '';
+  const phone = typeof body.phone === 'string' ? body.phone.trim() : '';
   const guestType =
     typeof body.guestType === 'string' ? body.guestType.trim() : '';
   const propertyName =
@@ -80,6 +91,7 @@ function validateInput(body) {
   if (checkOutDate <= checkInDate) return null;
   if (fullName.length < 2) return null;
   if (!EMAIL_PATTERN.test(email)) return null;
+  if (!isValidPhoneNumber(phone)) return null;
   if (!(guestType in GUEST_TYPE_TO_N8N)) return null;
 
   return {
@@ -89,6 +101,7 @@ function validateInput(body) {
     checkOutDate,
     fullName,
     email,
+    phone,
     guestType,
     notes,
   };
@@ -105,6 +118,7 @@ function buildSubmittedConfirmationQuote(input) {
   return {
     guestName: input.fullName.trim(),
     guestEmail: input.email.trim(),
+    guestPhone: input.phone.trim() || null,
     guestType: GUEST_TYPE_TO_N8N[input.guestType] ?? (input.guestType || null),
     property: input.property,
     checkInDate: input.checkInDate,
@@ -185,11 +199,12 @@ export async function handler(event) {
     formData.append('field-2', input.checkOutDate);
     formData.append('field-3', input.fullName);
     formData.append('field-4', input.email);
+    formData.append('field-5', input.phone);
     formData.append(
-      'field-5',
+      'field-6',
       GUEST_TYPE_TO_N8N[input.guestType] ?? 'Other'
     );
-    formData.append('field-6', combinedNotes);
+    formData.append('field-7', combinedNotes);
 
     const n8nRes = await fetch(endpoint, {
       method: 'POST',

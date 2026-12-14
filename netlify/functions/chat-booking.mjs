@@ -23,6 +23,16 @@ const VALID_GUEST_TYPES = new Set([
 ]);
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_ALLOWED_PATTERN = /^\+?[\d\s().-]{7,25}$/;
+
+function isValidPhoneNumber(rawPhone) {
+  const trimmed = rawPhone.trim();
+  if (!trimmed || !PHONE_ALLOWED_PATTERN.test(trimmed)) {
+    return false;
+  }
+  const digits = trimmed.replace(/\D/g, '');
+  return digits.length >= 7 && digits.length <= 15;
+}
 
 const JSON_HEADERS = {
   'Content-Type': 'application/json; charset=utf-8',
@@ -94,6 +104,15 @@ export async function handler(event) {
     body && typeof body.prospectEmail === 'string'
       ? body.prospectEmail.trim()
       : '';
+  const rawPhone =
+    body && typeof body.prospectPhone === 'string'
+      ? body.prospectPhone
+      : body && typeof body.phone === 'string'
+        ? body.phone
+        : body && typeof body.phoneNumber === 'string'
+          ? body.phoneNumber
+          : '';
+  const prospectPhone = rawPhone.trim();
   const guestType =
     body && typeof body.guestType === 'string' ? body.guestType.trim() : '';
   const notes =
@@ -114,6 +133,7 @@ export async function handler(event) {
     prospectName.length < 2 ||
     prospectName.length > 120 ||
     !EMAIL_PATTERN.test(prospectEmail) ||
+    !isValidPhoneNumber(prospectPhone) ||
     !VALID_GUEST_TYPES.has(guestType)
   ) {
     return jsonResponse(400, {
@@ -145,6 +165,7 @@ export async function handler(event) {
         checkOut,
         prospectName,
         prospectEmail,
+        prospectPhone,
         guestType,
         notes,
       }),

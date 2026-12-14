@@ -1,6 +1,16 @@
 import type { QuoteFormErrors, QuoteRequestInput } from '../types/quote';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_ALLOWED_PATTERN = /^\+?[\d\s().-]{7,25}$/;
+
+export function isValidPhoneNumber(rawPhone: string): boolean {
+  const trimmed = rawPhone.trim();
+  if (!trimmed || !PHONE_ALLOWED_PATTERN.test(trimmed)) {
+    return false;
+  }
+  const digits = trimmed.replace(/\D/g, '');
+  return digits.length >= 7 && digits.length <= 15;
+}
 
 export function validateQuoteForm(values: QuoteRequestInput): QuoteFormErrors {
   const errors: QuoteFormErrors = {};
@@ -31,6 +41,13 @@ export function validateQuoteForm(values: QuoteRequestInput): QuoteFormErrors {
     errors.email = 'Please enter your email address.';
   } else if (!EMAIL_PATTERN.test(trimmedEmail)) {
     errors.email = 'Please enter a valid email address.';
+  }
+
+  const trimmedPhone = values.phone.trim();
+  if (!trimmedPhone) {
+    errors.phone = 'Please enter your phone number.';
+  } else if (!isValidPhoneNumber(trimmedPhone)) {
+    errors.phone = 'Please enter a valid phone number.';
   }
 
   if (!values.guestType) {

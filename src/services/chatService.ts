@@ -46,6 +46,7 @@ export interface ChatBookingInput {
   checkOut: string;
   prospectName: string;
   prospectEmail: string;
+  prospectPhone: string;
   guestType: ChatBookingGuestType;
   notes: string;
 }
@@ -57,6 +58,7 @@ export interface ChatBookingResponse {
   emailConfirmation?: boolean;
   prospectName?: string;
   prospectEmail?: string;
+  prospectPhone?: string;
   guestType?: string;
   notes?: string;
   property?: string;
@@ -559,6 +561,14 @@ function normalizeBookingResponse(
       typeof r.prospectEmail === 'string' && r.prospectEmail.trim()
         ? r.prospectEmail.trim()
         : fallback.prospectEmail.trim(),
+    prospectPhone:
+      typeof r.prospectPhone === 'string' && r.prospectPhone.trim()
+        ? r.prospectPhone.trim()
+        : typeof r.phone === 'string' && r.phone.trim()
+          ? r.phone.trim()
+          : typeof r.phoneNumber === 'string' && r.phoneNumber.trim()
+            ? r.phoneNumber.trim()
+            : fallback.prospectPhone.trim(),
     guestType:
       typeof r.guestType === 'string' && r.guestType.trim()
         ? r.guestType.trim()
@@ -628,6 +638,7 @@ export async function submitChatBooking(
     checkOut: input.checkOut,
     prospectName: input.prospectName.trim(),
     prospectEmail: input.prospectEmail.trim(),
+    prospectPhone: input.prospectPhone.trim(),
     guestType: input.guestType,
     notes: input.notes.trim(),
   });

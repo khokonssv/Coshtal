@@ -220,6 +220,7 @@ function formatProcessedQuoteText(quote: QuoteResult): string {
     `Property: ${quote.property}`,
     `Prospect: ${quote.guestName}`,
     `Email: ${quote.guestEmail || '—'}`,
+    `Phone: ${quote.guestPhone || '—'}`,
     `Guest type: ${quote.guestType || '—'}`,
     `Check-in: ${quote.checkInDate}`,
     `Check-out: ${quote.checkOutDate}`,
@@ -322,6 +323,15 @@ export function QuoteResultCard({
               {quote.guestEmail || '—'}
             </dd>
           </div>
+
+          {quote.guestPhone && (
+            <div className="flex flex-col gap-1 min-w-0">
+              <dt className="text-xs font-medium text-[#525651]">Phone</dt>
+              <dd className="text-[15px] font-medium text-[#1C1E1C] tabular-nums [overflow-wrap:anywhere]">
+                {quote.guestPhone}
+              </dd>
+            </div>
+          )}
 
           <div className="flex flex-col gap-1 min-w-0">
             <dt className="text-xs font-medium text-[#525651]">Property</dt>
@@ -515,6 +525,15 @@ export function QuoteResultCard({
               <dt className="text-xs font-medium text-[#525651]">Email</dt>
               <dd className="text-[15px] font-medium text-[#1C1E1C] break-all">
                 {quote.guestEmail}
+              </dd>
+            </div>
+          )}
+
+          {quote.guestPhone && (
+            <div className="flex flex-col gap-1 min-w-0">
+              <dt className="text-xs font-medium text-[#525651]">Phone</dt>
+              <dd className="text-[15px] font-medium text-[#1C1E1C] tabular-nums [overflow-wrap:anywhere]">
+                {quote.guestPhone}
               </dd>
             </div>
           )}

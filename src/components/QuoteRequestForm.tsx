@@ -46,6 +46,7 @@ const INITIAL_VALUES: QuoteRequestInput = {
   checkOutDate: '',
   fullName: '',
   email: '',
+  phone: '',
   guestType: '',
   notes: '',
 };
@@ -75,6 +76,7 @@ const FIELD_ORDER_TO_ID: Array<{
   { key: 'checkOutDate', elementId: 'check-out-date' },
   { key: 'fullName', elementId: 'full-name' },
   { key: 'email', elementId: 'email-address' },
+  { key: 'phone', elementId: 'phone-number' },
   { key: 'guestType', elementId: 'guest-type' },
 ];
 
@@ -342,28 +344,55 @@ export function QuoteRequestForm({
       </div>
 
       <div className="flex flex-col gap-5 border-t border-[#ECEAE4] pt-6">
-        <FormField
-          id="guest-type"
-          label="Guest type"
-          required
-          error={errors.guestType}
-        >
-          <CustomDropdown
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <FormField
+            id="phone-number"
+            label="Phone number"
+            required
+            error={errors.phone}
+          >
+            <TextInput
+              id="phone-number"
+              name="phone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              placeholder="(555) 234-5678"
+              value={values.phone}
+              onChange={(e) => updateField('phone', e.target.value)}
+              disabled={isSubmitting}
+              hasError={Boolean(errors.phone)}
+              aria-invalid={Boolean(errors.phone)}
+              aria-describedby={errors.phone ? 'phone-number-error' : undefined}
+              required
+            />
+          </FormField>
+
+          <FormField
             id="guest-type"
-            value={values.guestType}
-            onChange={(nextVal) =>
-              updateField('guestType', nextVal as GuestType | '')
-            }
-            options={GUEST_TYPE_DROPDOWN_OPTIONS}
-            placeholder="Select stay purpose..."
-            menuHeader="Purpose of stay"
-            leadingIcon={<Briefcase className="h-4 w-4" />}
-            disabled={isSubmitting}
-            hasError={Boolean(errors.guestType)}
-            ariaInvalid={Boolean(errors.guestType)}
-            ariaDescribedBy={errors.guestType ? 'guest-type-error' : undefined}
-          />
-        </FormField>
+            label="Guest type"
+            required
+            error={errors.guestType}
+          >
+            <CustomDropdown
+              id="guest-type"
+              value={values.guestType}
+              onChange={(nextVal) =>
+                updateField('guestType', nextVal as GuestType | '')
+              }
+              options={GUEST_TYPE_DROPDOWN_OPTIONS}
+              placeholder="Select stay purpose..."
+              menuHeader="Purpose of stay"
+              leadingIcon={<Briefcase className="h-4 w-4" />}
+              disabled={isSubmitting}
+              hasError={Boolean(errors.guestType)}
+              ariaInvalid={Boolean(errors.guestType)}
+              ariaDescribedBy={
+                errors.guestType ? 'guest-type-error' : undefined
+              }
+            />
+          </FormField>
+        </div>
 
         <FormField
           id="additional-notes"

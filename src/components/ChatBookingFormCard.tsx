@@ -17,6 +17,7 @@ import {
   type ChatBookingProperty,
   type ChatBookingResponse,
 } from '../services/chatService';
+import { isValidPhoneNumber } from '../utils/validation';
 import { CustomDatePicker } from './ui/CustomDatePicker';
 import { CustomDropdown } from './ui/CustomDropdown';
 
@@ -40,6 +41,7 @@ interface FormState {
   checkOut: string;
   prospectName: string;
   prospectEmail: string;
+  prospectPhone: string;
   guestType: string;
   notes: string;
 }
@@ -50,6 +52,7 @@ interface FormErrors {
   checkOut?: string;
   prospectName?: string;
   prospectEmail?: string;
+  prospectPhone?: string;
   guestType?: string;
 }
 
@@ -137,6 +140,13 @@ function validateFields(values: FormState, todayIso: string): FormErrors {
     errors.prospectEmail = 'Please enter your email address.';
   } else if (!EMAIL_PATTERN.test(email)) {
     errors.prospectEmail = 'Please enter a valid email address.';
+  }
+
+  const phone = values.prospectPhone.trim();
+  if (!phone) {
+    errors.prospectPhone = 'Please enter your phone number.';
+  } else if (!isValidPhoneNumber(phone)) {
+    errors.prospectPhone = 'Please enter a valid phone number.';
   }
 
   if (!values.guestType) {
@@ -281,6 +291,7 @@ export function ChatBookingFormCard({ onSubmitted }: ChatBookingFormCardProps) {
     checkOut: '',
     prospectName: '',
     prospectEmail: '',
+    prospectPhone: '',
     guestType: '',
     notes: '',
   });
@@ -324,6 +335,7 @@ export function ChatBookingFormCard({ onSubmitted }: ChatBookingFormCardProps) {
       checkOut: '',
       prospectName: '',
       prospectEmail: '',
+      prospectPhone: '',
       guestType: '',
       notes: '',
     });
@@ -349,6 +361,7 @@ export function ChatBookingFormCard({ onSubmitted }: ChatBookingFormCardProps) {
         checkOut: values.checkOut,
         prospectName: values.prospectName.trim(),
         prospectEmail: values.prospectEmail.trim(),
+        prospectPhone: values.prospectPhone.trim(),
         guestType: values.guestType as ChatBookingGuestType,
         notes: values.notes.trim(),
       };
@@ -386,6 +399,8 @@ export function ChatBookingFormCard({ onSubmitted }: ChatBookingFormCardProps) {
             confirmedResult.prospectName || values.prospectName.trim();
           const guestEmail =
             confirmedResult.prospectEmail || values.prospectEmail.trim();
+          const guestPhone =
+            confirmedResult.prospectPhone || values.prospectPhone.trim();
           const guestType = confirmedResult.guestType || values.guestType;
           const notes = confirmedResult.notes ?? values.notes.trim();
           const property = confirmedResult.property || values.property;
@@ -537,6 +552,18 @@ export function ChatBookingFormCard({ onSubmitted }: ChatBookingFormCardProps) {
                       <dt className="text-[#615850] shrink-0">Email</dt>
                       <dd className="text-right font-medium text-[#1C1E1C] min-w-0 break-all">
                         {guestEmail}
+                      </dd>
+                    </motion.div>
+                  )}
+
+                  {guestPhone && (
+                    <motion.div
+                      variants={rowVariants}
+                      className="flex items-center justify-between gap-3 py-2"
+                    >
+                      <dt className="text-[#615850] shrink-0">Phone</dt>
+                      <dd className="text-right font-medium text-[#1C1E1C] min-w-0 tabular-nums [overflow-wrap:anywhere]">
+                        {guestPhone}
                       </dd>
                     </motion.div>
                   )}
@@ -893,6 +920,39 @@ export function ChatBookingFormCard({ onSubmitted }: ChatBookingFormCardProps) {
               {shouldShowError('prospectEmail') && (
                 <span className="text-xs text-[#9B3B31]">
                   {errors.prospectEmail}
+                </span>
+              )}
+            </div>
+
+            {/* Phone Number */}
+            <div className="flex flex-col gap-1">
+              <label
+                htmlFor={`${formUid}-phone`}
+                className="text-xs font-medium text-[#2B2520]"
+              >
+                Phone number <span className="text-[#9B3B31]">*</span>
+              </label>
+              <input
+                id={`${formUid}-phone`}
+                type="tel"
+                inputMode="tel"
+                value={values.prospectPhone}
+                onChange={(e) => updateField('prospectPhone', e.target.value)}
+                onBlur={() => markTouched('prospectPhone')}
+                disabled={isSubmitting}
+                placeholder="(555) 234-5678"
+                autoComplete="tel"
+                required
+                aria-invalid={shouldShowError('prospectPhone')}
+                className={`min-h-[46px] sm:min-h-[38px] w-full rounded-xl border bg-[#FAF9F6] px-3 py-2 sm:py-1.5 text-base sm:text-xs text-[#1C1E1C] placeholder:text-[#8B8278] transition-colors focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1E4D3B]/15 ${
+                  shouldShowError('prospectPhone')
+                    ? 'border-[#C96B61] focus:border-[#B84A3E]'
+                    : 'border-[#DCD9D0] focus:border-[#1E4D3B]'
+                }`}
+              />
+              {shouldShowError('prospectPhone') && (
+                <span className="text-xs text-[#9B3B31]">
+                  {errors.prospectPhone}
                 </span>
               )}
             </div>

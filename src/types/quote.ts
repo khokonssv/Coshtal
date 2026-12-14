@@ -31,6 +31,7 @@ export interface QuoteRequestInput {
   checkOutDate: string;
   fullName: string;
   email: string;
+  phone: string;
   guestType: GuestType | '';
   notes: string;
 }
@@ -41,12 +42,14 @@ export interface QuoteFormErrors {
   checkOutDate?: string;
   fullName?: string;
   email?: string;
+  phone?: string;
   guestType?: string;
 }
 
 export interface QuoteResult {
   guestName: string;
   guestEmail?: string | null;
+  guestPhone?: string | null;
   guestType?: string | null;
   property: string;
   checkInDate: string;

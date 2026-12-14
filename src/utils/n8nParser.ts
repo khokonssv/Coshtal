@@ -181,6 +181,11 @@ export function normalizeQuoteJson(
         ) ??
         submitted?.email.trim() ??
         null,
+      guestPhone:
+        parseNonEmptyString(
+          data.guestPhone ?? data.prospectPhone ?? data.phone ?? data.phoneNumber
+        ) ??
+        (submitted?.phone?.trim() || null),
       guestType:
         parseNonEmptyString(data.guestType ?? data.guest_type) ??
         (submitted?.guestType || null),
@@ -267,6 +272,11 @@ export function normalizeQuoteJson(
       ) ??
       submitted?.email.trim() ??
       null,
+    guestPhone:
+      parseNonEmptyString(
+        data.guestPhone ?? data.prospectPhone ?? data.phone ?? data.phoneNumber
+      ) ??
+      (submitted?.phone?.trim() || null),
     guestType:
       parseNonEmptyString(data.guestType ?? data.guest_type) ??
       (submitted?.guestType || null),
@@ -382,6 +392,13 @@ export function parseN8nWaitingHtml(
       labeledValues.get('email') ?? labeledValues.get('prospect email')
     ) ??
     (submitted.email?.trim() || null);
+  const guestPhone =
+    parseNonEmptyString(
+      labeledValues.get('phone') ??
+        labeledValues.get('phone number') ??
+        labeledValues.get('prospect phone')
+    ) ??
+    (submitted.phone?.trim() || null);
   const guestType =
     parseNonEmptyString(labeledValues.get('guest type')) ??
     (submitted.guestType || null);
@@ -397,6 +414,7 @@ export function parseN8nWaitingHtml(
     return {
       guestName,
       guestEmail,
+      guestPhone,
       guestType,
       property: propertyLabel,
       checkInDate,
@@ -426,6 +444,7 @@ export function parseN8nWaitingHtml(
   return {
     guestName,
     guestEmail,
+    guestPhone,
     guestType,
     property: propertyLabel,
     checkInDate,
