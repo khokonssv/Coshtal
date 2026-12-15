@@ -372,13 +372,6 @@ const progressVariants: Variants = {
   },
 };
 
-const skipVariants: Variants = {
-  initial: { opacity: 0 },
-  intro: { opacity: 1, transition: { delay: 0.25, duration: 0.4, ease: EASE_ENTRANCE } },
-  glide: { opacity: 0, transition: { duration: 0.3, ease: EASE_EXIT } },
-  reducedIn: { opacity: 1, transition: { duration: 0.35, ease: 'easeOut' } },
-  reducedOut: { opacity: 0, transition: { duration: 0.3, ease: 'easeOut' } },
-};
 
 function makeLetterVariants(index: number): Variants {
   const transition: Transition = {
@@ -645,23 +638,6 @@ export function IntroSplash({
         className="fixed inset-0 bg-[#FAF9F6]"
       />
 
-      {/* Skip control (first focusable element in DOM order) */}
-      <motion.button
-        type="button"
-        variants={skipVariants}
-        onClick={(event) => {
-          event.stopPropagation();
-          startGlide(true);
-        }}
-        tabIndex={isGliding ? -1 : 0}
-        aria-label="Skip intro animation"
-        style={{ willChange: animatingWillChange }}
-        className={`fixed bottom-[max(1rem,calc(env(safe-area-inset-bottom)+0.75rem))] right-[max(1rem,calc(env(safe-area-inset-right)+0.75rem))] sm:bottom-7 sm:right-8 z-20 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full px-4 py-2 text-xs sm:text-sm font-medium tracking-wide text-[#1C1E1C]/60 transition-colors hover:text-[#1E4D3B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4D3B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F6] ${
-          isGliding ? 'pointer-events-none' : 'cursor-pointer'
-        }`}
-      >
-        Skip
-      </motion.button>
 
       {/* Soft centered green radial glow */}
       <motion.div
