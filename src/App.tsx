@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ChatWidget } from './components/ChatWidget';
 import { Footer } from './components/Footer';
@@ -9,10 +9,21 @@ import { Link, RouterProvider, useRouter } from './context/RouterContext';
 import { PROPERTY_LISTINGS } from './data/properties';
 import { pageTransition } from './lib/motion';
 import { HomePage } from './pages/HomePage';
-import { HowItWorksPage } from './pages/HowItWorksPage';
-import { ListingsPage } from './pages/ListingsPage';
-import { PropertyDetailsPage } from './pages/PropertyDetailsPage';
-import { QuotePage } from './pages/QuotePage';
+
+const HowItWorksPage = lazy(() =>
+  import('./pages/HowItWorksPage').then((m) => ({ default: m.HowItWorksPage }))
+);
+const ListingsPage = lazy(() =>
+  import('./pages/ListingsPage').then((m) => ({ default: m.ListingsPage }))
+);
+const PropertyDetailsPage = lazy(() =>
+  import('./pages/PropertyDetailsPage').then((m) => ({
+    default: m.PropertyDetailsPage,
+  }))
+);
+const QuotePage = lazy(() =>
+  import('./pages/QuotePage').then((m) => ({ default: m.QuotePage }))
+);
 
 function PageView({ pathname }: { pathname: string }) {
   if (pathname === '/') {
@@ -132,7 +143,9 @@ function AppShell() {
               animate="animate"
               exit="exit"
             >
-              <PageView pathname={pathname} />
+              <Suspense fallback={<div className="min-h-[60vh] bg-[#FAF9F6]" />}>
+                <PageView pathname={pathname} />
+              </Suspense>
             </motion.div>
           </AnimatePresence>
         </main>
